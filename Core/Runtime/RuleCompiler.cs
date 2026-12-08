@@ -293,7 +293,12 @@ internal static class RuleCompiler
         bool needsExpand = HasPlaceholder(rule.Overlay)
             || HasPlaceholder(rule.Tiles)
             || HasPlaceholder(rule.Tile)
-            || HasPlaceholder(rule.Base);
+            || HasPlaceholder(rule.Base)
+            || HasPlaceholder(rule.ConnectGroup)
+            || HasPlaceholderInArray(rule.BaseFallbacks)
+            || HasPlaceholderInArray(rule.TileList)
+            || HasPlaceholderInPredicate(rule.Connect)
+            || HasPlaceholderInPredicate(rule.OverlaySource);
         if (!needsExpand)
         {
             return rule;
@@ -308,29 +313,83 @@ internal static class RuleCompiler
             Mode = rule.Mode,
             TileOrder = rule.TileOrder,
             Base = rule.Base != null ? RuleJsonParser.ExpandPlaceholders(rule.Base, variant) : null,
+            BaseFallbacks = ExpandArray(rule.BaseFallbacks, variant),
             Overlay = rule.Overlay != null ? RuleJsonParser.ExpandPlaceholders(rule.Overlay, variant) : null,
             Tiles = rule.Tiles != null ? RuleJsonParser.ExpandPlaceholders(rule.Tiles, variant) : null,
-            TileList = rule.TileList,
+            TileList = ExpandArray(rule.TileList, variant),
             Tile = rule.Tile != null ? RuleJsonParser.ExpandPlaceholders(rule.Tile, variant) : null,
             BlendMode = rule.BlendMode,
             ReplaceBase = rule.ReplaceBase,
             PreserveAlternates = rule.PreserveAlternates,
             FaceMask = rule.FaceMask,
-            Connect = rule.Connect,
-            ConnectGroup = rule.ConnectGroup,
-            OverlaySource = rule.OverlaySource,
+            Connect = ExpandPredicate(rule.Connect, variant)!,
+            ConnectGroup = rule.ConnectGroup != null ? RuleJsonParser.ExpandPlaceholders(rule.ConnectGroup, variant) : null,
+            OverlaySource = ExpandPredicate(rule.OverlaySource, variant),
             Axis = rule.Axis,
             RepeatWidth = rule.RepeatWidth,
             RepeatHeight = rule.RepeatHeight,
             Weights = rule.Weights,
             Priority = rule.Priority,
-            Disable = rule.Disable
+            Disable = rule.Disable,
+            PackCategory = rule.PackCategory,
+            PackCondition = rule.PackCondition
         };
     }
 
     private static bool HasPlaceholder(string? value)
     {
         return !string.IsNullOrEmpty(value) && value.IndexOf('{') >= 0;
+    }
+
+    private static bool HasPlaceholderInArray(string[]? values)
+    {
+        if (values == null) return false;
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (HasPlaceholder(values[i])) return true;
+        }
+        return false;
+    }
+
+    private static bool HasPlaceholderInPredicate(ConnectPredicateSpec? spec)
+    {
+        if (spec == null) return false;
+        return HasPlaceholder(spec.Group)
+            || HasPlaceholderInArray(spec.Match)
+            || HasPlaceholderInArray(spec.Exclude);
+    }
+
+    private static string[]? ExpandArray(string[]? values, IDictionary<string, string> variant)
+    {
+        if (values == null) return null;
+        if (!HasPlaceholderInArray(values)) return values;
+        var expanded = new string[values.Length];
+        for (int i = 0; i < values.Length; i++)
+        {
+            expanded[i] = RuleJsonParser.ExpandPlaceholders(values[i], variant);
+        }
+        return expanded;
+    }
+
+    private static ConnectPredicateSpec? ExpandPredicate(ConnectPredicateSpec? spec, IDictionary<string, string> variant)
+    {
+        if (spec == null || !HasPlaceholderInPredicate(spec))
+        {
+            return spec;
+        }
+
+        return new ConnectPredicateSpec
+        {
+            Kind = spec.Kind,
+            Match = ExpandArray(spec.Match, variant) ?? Array.Empty<string>(),
+            Exclude = ExpandArray(spec.Exclude, variant) ?? Array.Empty<string>(),
+            Group = spec.Group != null ? RuleJsonParser.ExpandPlaceholders(spec.Group, variant) : null,
+            Tag = spec.Tag,
+            AttributeKey = spec.AttributeKey,
+            AttributeValue = spec.AttributeValue,
+            PredicateId = spec.PredicateId,
+            InnerSeams = spec.InnerSeams
+        };
     }
 
     private static void CompilePredicate(

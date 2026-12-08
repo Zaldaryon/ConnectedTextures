@@ -24,12 +24,17 @@ public sealed class ConnectedTextureRuleSpec
     public TileOrder TileOrder { get; set; } = TileOrder.Default;
 
     /// <summary>
-    /// Optional base texture override (primarily for border mode).
+    /// Optional base texture override (primarily for border and linear overlay modes).
     /// </summary>
     public string? Base { get; set; }
 
     /// <summary>
-    /// 2x2 (or 17-tile) overlay texture path for border and overlay modes.
+    /// Optional ordered fallback list of base texture overrides (used when JSON "base" is an array).
+    /// </summary>
+    public string[]? BaseFallbacks { get; set; }
+
+    /// <summary>
+    /// 2x2 or 4-tile overlay texture path for border, overlay, and linear overlay modes.
     /// </summary>
     public string? Overlay { get; set; }
 
@@ -97,4 +102,14 @@ public sealed class ConnectedTextureRuleSpec
     /// When true, suppresses lower-priority rules for matching targets/slots/faces.
     /// </summary>
     public bool Disable { get; set; }
+
+    /// <summary>
+    /// Optional built-in pack category identifier (used only for built-in ConnectedTextures pack toggling).
+    /// </summary>
+    public string? PackCategory { get; set; }
+
+    /// <summary>
+    /// Optional built-in pack condition identifier (e.g. "sameGlassColor", "anyGlassColor").
+    /// </summary>
+    public string? PackCondition { get; set; }
 }

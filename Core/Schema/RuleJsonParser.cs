@@ -40,10 +40,7 @@ internal static class RuleJsonParser
 
         if (IsSingleRuleObject(obj))
         {
-            if (TryParseRuleObjectSafe(obj, source, InlineDefaultPriority, blockCode, "*", variant, logWarning, out var rule))
-            {
-                results.Add(rule!);
-            }
+            TryParseRuleObjectSafe(obj, source, InlineDefaultPriority, blockCode, "*", variant, logWarning, results);
             return results;
         }
 
@@ -55,10 +52,7 @@ internal static class RuleJsonParser
                 continue;
             }
 
-            if (TryParseRuleObjectSafe(slotObj, $"{source}#{prop.Name}", InlineDefaultPriority, blockCode, prop.Name, variant, logWarning, out var rule))
-            {
-                results.Add(rule!);
-            }
+            TryParseRuleObjectSafe(slotObj, $"{source}#{prop.Name}", InlineDefaultPriority, blockCode, prop.Name, variant, logWarning, results);
         }
 
         return results;
@@ -92,18 +86,12 @@ internal static class RuleJsonParser
                     continue;
                 }
 
-                if (TryParseRuleObjectSafe(itemObj, $"{sourcePath}[{i}]", ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
-                {
-                    results.Add(rule!);
-                }
+                TryParseRuleObjectSafe(itemObj, $"{sourcePath}[{i}]", ExternalDefaultPriority, null, "*", null, logWarning, results);
             }
         }
         else if (root is JObject singleObj)
         {
-            if (TryParseRuleObjectSafe(singleObj, sourcePath, ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
-            {
-                results.Add(rule!);
-            }
+            TryParseRuleObjectSafe(singleObj, sourcePath, ExternalDefaultPriority, null, "*", null, logWarning, results);
         }
         else
         {
@@ -234,7 +222,7 @@ internal static class RuleJsonParser
             || obj.Property("tile", StringComparison.OrdinalIgnoreCase) != null;
     }
 
-    private static bool TryParseRuleObjectSafe(
+    private static void TryParseRuleObjectSafe(
         JObject obj,
         string source,
         int defaultPriority,
@@ -242,22 +230,19 @@ internal static class RuleJsonParser
         string defaultSlot,
         IDictionary<string, string>? variant,
         Action<string> logWarning,
-        out ConnectedTextureRuleSpec? rule)
+        List<ConnectedTextureRuleSpec> output)
     {
-        rule = null;
         try
         {
-            return TryParseRuleObject(obj, source, defaultPriority, implicitTarget, defaultSlot, variant, logWarning, out rule);
+            TryParseRuleObject(obj, source, defaultPriority, implicitTarget, defaultSlot, variant, logWarning, output);
         }
         catch (Exception ex)
         {
             logWarning($"[ConnectedTextures] Malformed rule '{source}': {ex.Message}; skipping.");
-            rule = null;
-            return false;
         }
     }
 
-    private static bool TryParseRuleObject(
+    private static void TryParseRuleObject(
         JObject obj,
         string source,
         int defaultPriority,
@@ -265,10 +250,8 @@ internal static class RuleJsonParser
         string defaultTextureSlot,
         IDictionary<string, string>? variant,
         Action<string> logWarning,
-        out ConnectedTextureRuleSpec? rule)
+        List<ConnectedTextureRuleSpec> output)
     {
-        rule = null;
-
         string[] targets = ReadStringArray(obj, "targets", "target");
         if (targets.Length == 0 && implicitTarget != null)
         {
@@ -277,12 +260,18 @@ internal static class RuleJsonParser
         if (targets.Length == 0)
         {
             logWarning($"[ConnectedTextures] Rule '{source}' is missing 'targets'; skipping.");
-            return false;
+            return;
         }
 
         string[] exclude = ReadStringArray(obj, "exclude");
-        string textureSlot = ReadString(obj, "texture", "textureSlot") ?? defaultTextureSlot;
+        if (!TryReadTextureSlots(obj, defaultTextureSlot, source, logWarning, out string[] textureSlots))
+        {
+            return;
+        }
+
         int priority = ReadInt(obj, "priority") ?? defaultPriority;
+        string? packCategory = ReadString(obj, "packCategory");
+        string? packCondition = ReadString(obj, "packCondition");
 
         bool disable = ReadBool(obj, "disable") ?? false;
         bool? enabled = ReadBool(obj, "enabled");
@@ -295,24 +284,30 @@ internal static class RuleJsonParser
 
         if (disable)
         {
-            rule = new ConnectedTextureRuleSpec
+            byte disableFaceMask = ParseFaceMask(facesRaw, ConnectedTextureMode.Fixed, logWarning, source);
+            for (int s = 0; s < textureSlots.Length; s++)
             {
-                Source = source,
-                Targets = targets,
-                Exclude = exclude,
-                TextureSlot = textureSlot,
-                FaceMask = ParseFaceMask(facesRaw, ConnectedTextureMode.Fixed, logWarning, source),
-                Priority = priority,
-                Disable = true
-            };
-            return true;
+                output.Add(new ConnectedTextureRuleSpec
+                {
+                    Source = source,
+                    Targets = targets,
+                    Exclude = exclude,
+                    TextureSlot = textureSlots[s],
+                    FaceMask = disableFaceMask,
+                    Priority = priority,
+                    Disable = true,
+                    PackCategory = packCategory,
+                    PackCondition = packCondition
+                });
+            }
+            return;
         }
 
         string? modeStr = ReadString(obj, "mode", "layout");
         if (!TryParseMode(modeStr, out var mode))
         {
             logWarning($"[ConnectedTextures] Rule '{source}' has invalid or missing mode '{modeStr ?? "<null>"}'; skipping.");
-            return false;
+            return;
         }
 
         string? tileOrderStr = ReadString(obj, "tileOrder");
@@ -337,7 +332,11 @@ internal static class RuleJsonParser
             blendMode = EnumColorBlendMode.Normal;
         }
 
-        string? basePath = ExpandNullable(ReadString(obj, "base"), variant);
+        if (!TryReadBasePaths(obj, variant, source, logWarning, out string? basePath, out string[]? baseFallbacks))
+        {
+            return;
+        }
+
         string? overlayPath = ExpandNullable(ReadString(obj, "overlay"), variant);
         string? tilePath = ExpandNullable(ReadString(obj, "tile"), variant);
         string? tilesPath = null;
@@ -358,7 +357,7 @@ internal static class RuleJsonParser
                     if (item.Type != JTokenType.String)
                     {
                         logWarning($"[ConnectedTextures] Rule '{source}' contains non-string entry in 'tiles'; skipping rule.");
-                        return false;
+                        return;
                     }
                     string? entry = item.Value<string>();
                     if (!string.IsNullOrWhiteSpace(entry))
@@ -372,7 +371,7 @@ internal static class RuleJsonParser
 
         if (!ValidateModeAssets(mode, overlayPath, tilesPath, tileList, tilePath, obj, source, logWarning))
         {
-            return false;
+            return;
         }
 
         ConnectPredicateSpec connect = ParsePredicate(GetPropertyIgnoreCase(obj, "connect"), source, logWarning);
@@ -388,7 +387,7 @@ internal static class RuleJsonParser
             if (srcToken == null)
             {
                 logWarning($"[ConnectedTextures] Overlay rule '{source}' is missing 'overlaySource'; skipping.");
-                return false;
+                return;
             }
             overlaySource = ParsePredicate(srcToken, source, logWarning);
         }
@@ -408,40 +407,155 @@ internal static class RuleJsonParser
                 else
                 {
                     logWarning($"[ConnectedTextures] Rule '{source}' has non-integer weight at index {i}; skipping rule.");
-                    return false;
+                    return;
                 }
             }
         }
 
-        rule = new ConnectedTextureRuleSpec
-        {
-            Source = source,
-            Targets = targets,
-            Exclude = exclude,
-            TextureSlot = textureSlot,
-            Mode = mode,
-            TileOrder = tileOrder,
-            Base = basePath,
-            Overlay = overlayPath,
-            Tiles = tilesPath,
-            TileList = tileList,
-            Tile = tilePath,
-            BlendMode = blendMode,
-            ReplaceBase = ReadBool(obj, "replaceBase") ?? false,
-            PreserveAlternates = ReadBool(obj, "preserveAlternates") ?? false,
-            FaceMask = ParseFaceMask(facesRaw, mode, logWarning, source),
-            Connect = connect,
-            ConnectGroup = ExpandNullable(ReadString(obj, "connectGroup"), variant),
-            OverlaySource = overlaySource,
-            Axis = (ReadString(obj, "axis") ?? "auto").Trim().ToLowerInvariant(),
-            RepeatWidth = ReadInt(obj, "width", "repeatWidth") ?? 0,
-            RepeatHeight = ReadInt(obj, "height", "repeatHeight") ?? 0,
-            Weights = weights,
-            Priority = priority,
-            Disable = false
-        };
+        bool replaceBase = ReadBool(obj, "replaceBase") ?? false;
+        bool preserveAlternates = ReadBool(obj, "preserveAlternates") ?? false;
+        byte faceMask = ParseFaceMask(facesRaw, mode, logWarning, source);
+        string? connectGroup = ExpandNullable(ReadString(obj, "connectGroup"), variant);
+        string axis = (ReadString(obj, "axis") ?? "auto").Trim().ToLowerInvariant();
+        int repeatWidth = ReadInt(obj, "width", "repeatWidth") ?? 0;
+        int repeatHeight = ReadInt(obj, "height", "repeatHeight") ?? 0;
 
-        return true;
+        for (int s = 0; s < textureSlots.Length; s++)
+        {
+            output.Add(new ConnectedTextureRuleSpec
+            {
+                Source = source,
+                Targets = targets,
+                Exclude = exclude,
+                TextureSlot = textureSlots[s],
+                Mode = mode,
+                TileOrder = tileOrder,
+                Base = basePath,
+                BaseFallbacks = baseFallbacks,
+                Overlay = overlayPath,
+                Tiles = tilesPath,
+                TileList = tileList,
+                Tile = tilePath,
+                BlendMode = blendMode,
+                ReplaceBase = replaceBase,
+                PreserveAlternates = preserveAlternates,
+                FaceMask = faceMask,
+                Connect = connect,
+                ConnectGroup = connectGroup,
+                OverlaySource = overlaySource,
+                Axis = axis,
+                RepeatWidth = repeatWidth,
+                RepeatHeight = repeatHeight,
+                Weights = weights,
+                Priority = priority,
+                Disable = false,
+                PackCategory = packCategory,
+                PackCondition = packCondition
+            });
+        }
+    }
+
+    private static bool TryReadTextureSlots(
+        JObject obj,
+        string defaultSlot,
+        string source,
+        Action<string> logWarning,
+        out string[] slots)
+    {
+        slots = new[] { defaultSlot };
+        JToken? tok = GetPropertyIgnoreCase(obj, "texture", "textureSlot");
+        if (tok == null || tok.Type == JTokenType.Null)
+        {
+            return true;
+        }
+
+        if (tok.Type == JTokenType.String)
+        {
+            string? single = tok.Value<string>();
+            if (!string.IsNullOrWhiteSpace(single))
+            {
+                slots = new[] { single };
+            }
+            return true;
+        }
+
+        if (tok is JArray arr)
+        {
+            var list = new List<string>(arr.Count);
+            foreach (JToken item in arr)
+            {
+                if (item.Type != JTokenType.String)
+                {
+                    logWarning($"[ConnectedTextures] Rule '{source}' contains non-string entry in 'texture'; skipping rule.");
+                    return false;
+                }
+                string? s = item.Value<string>();
+                if (!string.IsNullOrWhiteSpace(s))
+                {
+                    list.Add(s);
+                }
+            }
+            if (list.Count == 0)
+            {
+                logWarning($"[ConnectedTextures] Rule '{source}' has an empty 'texture' array; skipping rule.");
+                return false;
+            }
+            slots = list.ToArray();
+            return true;
+        }
+
+        logWarning($"[ConnectedTextures] Rule '{source}' has invalid 'texture' value; skipping rule.");
+        return false;
+    }
+
+    private static bool TryReadBasePaths(
+        JObject obj,
+        IDictionary<string, string>? variant,
+        string source,
+        Action<string> logWarning,
+        out string? basePath,
+        out string[]? baseFallbacks)
+    {
+        basePath = null;
+        baseFallbacks = null;
+        JToken? tok = GetPropertyIgnoreCase(obj, "base");
+        if (tok == null || tok.Type == JTokenType.Null)
+        {
+            return true;
+        }
+
+        if (tok.Type == JTokenType.String)
+        {
+            basePath = ExpandNullable(tok.Value<string>(), variant);
+            return true;
+        }
+
+        if (tok is JArray arr)
+        {
+            var list = new List<string>(arr.Count);
+            foreach (JToken item in arr)
+            {
+                if (item.Type != JTokenType.String)
+                {
+                    logWarning($"[ConnectedTextures] Rule '{source}' contains non-string entry in 'base'; skipping rule.");
+                    return false;
+                }
+                string? s = item.Value<string>();
+                if (!string.IsNullOrWhiteSpace(s))
+                {
+                    list.Add(ExpandPlaceholders(s, variant));
+                }
+            }
+            if (list.Count > 0)
+            {
+                baseFallbacks = list.ToArray();
+                basePath = baseFallbacks[0];
+            }
+            return true;
+        }
+
+        logWarning($"[ConnectedTextures] Rule '{source}' has invalid 'base' value; skipping rule.");
+        return false;
     }
 
     private static bool ValidateModeAssets(
@@ -481,6 +595,16 @@ internal static class RuleJsonParser
                 if (!hasTiles || w <= 0 || h <= 0)
                 {
                     logWarning($"[ConnectedTextures] Repeat rule '{source}' requires 'tiles' plus positive 'width' and 'height'; skipping.");
+                    return false;
+                }
+                return true;
+
+            case ConnectedTextureMode.Horizontal:
+            case ConnectedTextureMode.Vertical:
+            case ConnectedTextureMode.Pillar:
+                if (!hasTiles && string.IsNullOrWhiteSpace(overlayPath))
+                {
+                    logWarning($"[ConnectedTextures] Rule '{source}' ({mode}) requires 'tiles' or 'overlay'; skipping.");
                     return false;
                 }
                 return true;
