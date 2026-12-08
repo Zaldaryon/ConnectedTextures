@@ -1,0 +1,29 @@
+[
+  {
+    "targets": ["game:glass-*"],
+    "texture": "frame",
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/glass-frame-2x2",
+    "replaceBase": true,
+    "connect": {
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glass",
+    "packCondition": "sameGlassColor"
+  },
+  {
+    "targets": ["game:glass-*"],
+    "texture": "frame",
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/glass-frame-2x2",
+    "replaceBase": true,
+    "connect": {
+      "match": ["game:glass-*"],
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glass",
+    "packCondition": "anyGlassColor"
+  }
+]

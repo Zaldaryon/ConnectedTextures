@@ -1,0 +1,58 @@
+[
+  {
+    "targets": ["game:glassslab-*"],
+    "texture": "frame2",
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/glass-frame-2x2",
+    "replaceBase": true,
+    "connect": {
+      "match": ["game:glassslab-{type}-{rot}-*"],
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glassSlabs",
+    "packCondition": "sameGlassColor"
+  },
+  {
+    "targets": ["game:glassslab-*"],
+    "texture": "frame2",
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/glass-frame-2x2",
+    "replaceBase": true,
+    "connect": {
+      "match": ["game:glassslab-*-{rot}-*"],
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glassSlabs",
+    "packCondition": "anyGlassColor"
+  },
+  {
+    "targets": ["game:glassslab-*"],
+    "texture": "frame",
+    "mode": "horizontal",
+    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x1",
+    "replaceBase": true,
+    "connect": {
+      "match": ["game:glassslab-{type}-{rot}-*"],
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glassSlabs",
+    "packCondition": "sameGlassColor"
+  },
+  {
+    "targets": ["game:glassslab-*"],
+    "texture": "frame",
+    "mode": "horizontal",
+    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x1",
+    "replaceBase": true,
+    "connect": {
+      "match": ["game:glassslab-*-{rot}-*"],
+      "innerSeams": true
+    },
+    "priority": 25,
+    "packCategory": "glassSlabs",
+    "packCondition": "anyGlassColor"
+  }
+]

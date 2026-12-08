@@ -1,0 +1,18 @@
+[
+  {
+    "targets": ["game:metalblock-new-riveted-*"],
+    "texture": ["north", "east", "south", "west", "up", "down"],
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/riveted-metal-2x2",
+    "base": [
+      "game:block/metal/sheet-plain/{metal}1",
+      "game:block/metal/sheet-plain/{metal}3",
+      "game:block/metal/plate/{metal}"
+    ],
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "connect": "sameBlock",
+    "priority": 25,
+    "packCategory": "rivetedMetal"
+  }
+]

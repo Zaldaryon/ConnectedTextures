@@ -1,0 +1,14 @@
+[
+  {
+    "targets": ["game:rockpolished-*"],
+    "texture": ["north", "east", "south", "west", "up", "down"],
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/polished-rock-bevel-2x2",
+    "base": "game:block/stone/polishedrock/{rock}-inside",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "connect": "sameBlock",
+    "priority": 25,
+    "packCategory": "polishedRock"
+  }
+]
