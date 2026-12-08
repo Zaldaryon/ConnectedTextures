@@ -19,9 +19,12 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
 
     private ConnectedTextureSnapshot snapshot = ConnectedTextureSnapshot.Empty;
     private IJsonTesselatorHooks? innerHooks;
+    private int currentLodLevel = 1;
+    private bool prevFaceRedirectedAtlas;
     private readonly float[] normalScratch = new float[3];
+    private readonly TextureAtlasPosition identityAtlasPos = new() { x1 = 0f, x2 = 1f, y1 = 0f, y2 = 1f };
 
-    internal static ConnectedJsonHooks Acquire(ConnectedTextureSnapshot currentSnapshot, IJsonTesselatorHooks? existingHooks)
+    internal static ConnectedJsonHooks Acquire(ConnectedTextureSnapshot currentSnapshot, IJsonTesselatorHooks? existingHooks, int lodLevel)
     {
         ConnectedJsonHooks? inst = threadInstance;
         if (inst == null)
@@ -31,6 +34,8 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
         }
         inst.snapshot = currentSnapshot;
         inst.innerHooks = existingHooks;
+        inst.currentLodLevel = lodLevel;
+        inst.prevFaceRedirectedAtlas = false;
         return inst;
     }
 
@@ -38,6 +43,7 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
     {
         snapshot = ConnectedTextureSnapshot.Empty;
         innerHooks = null;
+        prevFaceRedirectedAtlas = false;
     }
 
     public bool TryGetCustomTexture(
@@ -52,25 +58,38 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
     {
         result = default;
 
-        int resolvedWorldFace = worldFace;
-        if (resolvedWorldFace < 0 || resolvedWorldFace >= 6)
-        {
-            resolvedWorldFace = InferWorldFaceFromNormal(sourceMesh, faceIndex);
-            if (resolvedWorldFace < 0)
-            {
-                return innerHooks != null && innerHooks.TryGetCustomTexture(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, out result);
-            }
-        }
-
         BlockTextureAtlasManager atlasManager = VintagestoryInternals.TctGame(vars.tct).BlockAtlasManager;
         TextureAtlasPosition[] positions = atlasManager.TextureAtlasPositionsByTextureSubId;
 
-        if (!TryIdentifySourceTexturePosition(vars.block, sourceMesh, faceIndex, positions, out int sourceSubId, out TextureAtlasPosition? srcPos))
+        int resolvedWorldFace = worldFace;
+        if (resolvedWorldFace < 0 || resolvedWorldFace >= 6)
         {
-            return innerHooks != null && innerHooks.TryGetCustomTexture(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, out result);
+            resolvedWorldFace = InferWorldFaceFromNormal(sourceMesh, faceIndex, tfMatrix);
+            if (resolvedWorldFace < 0)
+            {
+                return FallbackToInnerOrRestoreAtlas(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, atlasManager, null, out result);
+            }
         }
 
-        int uvRot = FaceTangentTable.DeriveUvRotationSteps(resolvedWorldFace, shapeRotationSteps, tfMatrix);
+        if (!TryIdentifySourceTexturePosition(vars.block, sourceMesh, faceIndex, positions, out int sourceSubId, out TextureAtlasPosition? srcPos))
+        {
+            return FallbackToInnerOrRestoreAtlas(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, atlasManager, null, out result);
+        }
+
+        // Derive exact UV orientation from actual quad vertices + UVs (handles ShapeTesselator UP flip,
+        // per-face rotation, element rotation, BakedAlternates, and tfMatrix).
+        if (!FaceTangentTable.TryMatchUvRotationFromQuad(
+                resolvedWorldFace,
+                sourceMesh.xyz,
+                sourceMesh.Uv,
+                faceIndex,
+                sourceMesh.VerticesPerFace,
+                tfMatrix,
+                out int uvRot))
+        {
+            uvRot = FaceTangentTable.DeriveUvRotationSteps(resolvedWorldFace, shapeRotationSteps, tfMatrix);
+        }
+
         bool ctmHit = ConnectedTextureResolver.TryResolveFromExt(
             snapshot,
             vars.block,
@@ -86,7 +105,7 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
 
         if (!ctmHit)
         {
-            return innerHooks != null && innerHooks.TryGetCustomTexture(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, out result);
+            return FallbackToInnerOrRestoreAtlas(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, atlasManager, srcPos, out result);
         }
 
         // Compose cleanly with vanilla 1.22 Bleeding on top face when block can receive bleed
@@ -102,10 +121,20 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
 
         if ((uint)finalSubId >= (uint)positions.Length || positions[finalSubId] == null)
         {
-            return false;
+            return FallbackToInnerOrRestoreAtlas(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, atlasManager, srcPos, out result);
         }
 
         TextureAtlasPosition dstPos = positions[finalSubId];
+
+        // Trigger chunk pool resize via RetryTesselationException if CTM tile lives in a newly created overflow atlas
+        EnumChunkRenderPass facePass = ResolveFaceRenderPass(vars, sourceMesh, faceIndex);
+        MeshData[] poolForPass = vars.tct.GetPoolForPass(facePass, currentLodLevel);
+        if (poolForPass == null || (uint)dstPos.atlasNumber >= (uint)poolForPass.Length)
+        {
+            throw new RetryTesselationException("ConnectedTextures JSON tile atlas not yet registered in chunk pool");
+        }
+
+        prevFaceRedirectedAtlas = dstPos.atlasNumber != srcPos!.atlasNumber;
 
         // Normalize UVs relative to the SOURCE TextureAtlasPosition rectangle so partial-UV faces
         // (slabs, stairs, inset glass panes) preserve exact 1:1 texel density!
@@ -113,7 +142,7 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
         {
             TexturePosition = dstPos,
             AtlasNumber = dstPos.atlasNumber,
-            OrigMinU = srcPos!.x1,
+            OrigMinU = srcPos.x1,
             OrigMaxU = srcPos.x2,
             OrigMinV = srcPos.y1,
             OrigMaxV = srcPos.y2
@@ -121,7 +150,92 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
         return true;
     }
 
-    private int InferWorldFaceFromNormal(MeshData sourceMesh, int faceIndex)
+    private bool FallbackToInnerOrRestoreAtlas(
+        TCTCache vars,
+        int localFace,
+        int worldFace,
+        float[] tfMatrix,
+        MeshData sourceMesh,
+        int faceIndex,
+        int shapeRotationSteps,
+        BlockTextureAtlasManager atlasManager,
+        TextureAtlasPosition? knownSrcPos,
+        out CustomTextureResult result)
+    {
+        result = default;
+        if (innerHooks != null && innerHooks.TryGetCustomTexture(vars, localFace, worldFace, tfMatrix, sourceMesh, faceIndex, shapeRotationSteps, out result))
+        {
+            int srcAtlas = knownSrcPos != null ? knownSrcPos.atlasNumber : FindSourceAtlasNumber(atlasManager, sourceMesh, faceIndex);
+            prevFaceRedirectedAtlas = srcAtlas >= 0 && result.AtlasNumber != srcAtlas;
+            return true;
+        }
+
+        // Workaround for VS 1.22.7 JsonTesselator.AddJsonModelDataToMesh pool-switch guard:
+        // If the preceding face redirected meshData to another atlas page, returning false leaves
+        // meshData bound to the overflow atlas when the source atlasTextureId did not change.
+        // Emit an exact identity UV passthrough targeting the source atlas so JsonTesselator restores poolForPass[srcAtlas].
+        if (prevFaceRedirectedAtlas)
+        {
+            int srcAtlas = knownSrcPos != null ? knownSrcPos.atlasNumber : FindSourceAtlasNumber(atlasManager, sourceMesh, faceIndex);
+            if (srcAtlas >= 0)
+            {
+                identityAtlasPos.atlasNumber = (byte)srcAtlas;
+                result = new CustomTextureResult
+                {
+                    TexturePosition = identityAtlasPos,
+                    AtlasNumber = srcAtlas,
+                    OrigMinU = 0f,
+                    OrigMaxU = 1f,
+                    OrigMinV = 0f,
+                    OrigMaxV = 1f
+                };
+                prevFaceRedirectedAtlas = false;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static EnumChunkRenderPass ResolveFaceRenderPass(TCTCache vars, MeshData sourceMesh, int faceIndex)
+    {
+        if (sourceMesh.RenderPassesAndExtraBits != null && (uint)faceIndex < (uint)sourceMesh.RenderPassesAndExtraBits.Length)
+        {
+            short raw = sourceMesh.RenderPassesAndExtraBits[faceIndex];
+            int passVal = raw & 0xFF;
+            if (raw >= 0 && passVal < 8)
+            {
+                return (EnumChunkRenderPass)passVal;
+            }
+        }
+        return vars.RenderPass;
+    }
+
+    private static int FindSourceAtlasNumber(BlockTextureAtlasManager atlasManager, MeshData sourceMesh, int faceIndex)
+    {
+        if (sourceMesh.TextureIndices == null || sourceMesh.TextureIds == null || (uint)faceIndex >= (uint)sourceMesh.TextureIndices.Length)
+        {
+            return -1;
+        }
+        int texIdx = sourceMesh.TextureIndices[faceIndex];
+        if ((uint)texIdx >= (uint)sourceMesh.TextureIds.Length)
+        {
+            return -1;
+        }
+        int atlasTexId = sourceMesh.TextureIds[texIdx];
+        var atlasTextures = atlasManager.AtlasTextures;
+        if (atlasTextures == null) return -1;
+        for (int i = 0; i < atlasTextures.Count; i++)
+        {
+            if (atlasTextures[i] != null && atlasTextures[i].TextureId == atlasTexId)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private int InferWorldFaceFromNormal(MeshData sourceMesh, int faceIndex, float[]? tfMatrix)
     {
         if (sourceMesh.Flags == null) return -1;
         int flagIdx = faceIndex * sourceMesh.VerticesPerFace;
@@ -131,6 +245,17 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
         float nx = normalScratch[0];
         float ny = normalScratch[1];
         float nz = normalScratch[2];
+
+        if (tfMatrix != null && tfMatrix.Length >= 11)
+        {
+            float tnx = tfMatrix[0] * nx + tfMatrix[4] * ny + tfMatrix[8] * nz;
+            float tny = tfMatrix[1] * nx + tfMatrix[5] * ny + tfMatrix[9] * nz;
+            float tnz = tfMatrix[2] * nx + tfMatrix[6] * ny + tfMatrix[10] * nz;
+            nx = tnx;
+            ny = tny;
+            nz = tnz;
+        }
+
         float ax = System.Math.Abs(nx);
         float ay = System.Math.Abs(ny);
         float az = System.Math.Abs(nz);
@@ -162,7 +287,13 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
             return false;
         }
 
-        int atlasTexId = sourceMesh.TextureIds[sourceMesh.TextureIndices[texIdxPos]];
+        int texIdIndex = sourceMesh.TextureIndices[texIdxPos];
+        if ((uint)texIdIndex >= (uint)sourceMesh.TextureIds.Length)
+        {
+            return false;
+        }
+
+        int atlasTexId = sourceMesh.TextureIds[texIdIndex];
         int uvStart = faceIndex * sourceMesh.VerticesPerFace * 2;
         if (uvStart + sourceMesh.VerticesPerFace * 2 > sourceMesh.Uv.Length)
         {
@@ -200,6 +331,19 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
                     if (MatchesSubId(vSubId, atlasTexId, centerU, centerV, positions, out srcPos))
                     {
                         sourceSubId = vSubId;
+                        return true;
+                    }
+                }
+            }
+
+            if (baked.BakedTiles != null)
+            {
+                for (int i = 0; i < baked.BakedTiles.Length; i++)
+                {
+                    int tSubId = baked.BakedTiles[i].TextureSubId;
+                    if (MatchesSubId(tSubId, atlasTexId, centerU, centerV, positions, out srcPos))
+                    {
+                        sourceSubId = tSubId;
                         return true;
                     }
                 }

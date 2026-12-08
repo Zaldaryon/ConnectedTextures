@@ -40,7 +40,7 @@ internal static class RuleJsonParser
 
         if (IsSingleRuleObject(obj))
         {
-            if (TryParseRuleObject(obj, source, InlineDefaultPriority, blockCode, "*", variant, logWarning, out var rule))
+            if (TryParseRuleObjectSafe(obj, source, InlineDefaultPriority, blockCode, "*", variant, logWarning, out var rule))
             {
                 results.Add(rule!);
             }
@@ -55,7 +55,7 @@ internal static class RuleJsonParser
                 continue;
             }
 
-            if (TryParseRuleObject(slotObj, $"{source}#{prop.Name}", InlineDefaultPriority, blockCode, prop.Name, variant, logWarning, out var rule))
+            if (TryParseRuleObjectSafe(slotObj, $"{source}#{prop.Name}", InlineDefaultPriority, blockCode, prop.Name, variant, logWarning, out var rule))
             {
                 results.Add(rule!);
             }
@@ -92,7 +92,7 @@ internal static class RuleJsonParser
                     continue;
                 }
 
-                if (TryParseRuleObject(itemObj, $"{sourcePath}[{i}]", ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
+                if (TryParseRuleObjectSafe(itemObj, $"{sourcePath}[{i}]", ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
                 {
                     results.Add(rule!);
                 }
@@ -100,7 +100,7 @@ internal static class RuleJsonParser
         }
         else if (root is JObject singleObj)
         {
-            if (TryParseRuleObject(singleObj, sourcePath, ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
+            if (TryParseRuleObjectSafe(singleObj, sourcePath, ExternalDefaultPriority, null, "*", null, logWarning, out var rule))
             {
                 results.Add(rule!);
             }
@@ -234,6 +234,29 @@ internal static class RuleJsonParser
             || obj.Property("tile", StringComparison.OrdinalIgnoreCase) != null;
     }
 
+    private static bool TryParseRuleObjectSafe(
+        JObject obj,
+        string source,
+        int defaultPriority,
+        string? implicitTarget,
+        string defaultSlot,
+        IDictionary<string, string>? variant,
+        Action<string> logWarning,
+        out ConnectedTextureRuleSpec? rule)
+    {
+        rule = null;
+        try
+        {
+            return TryParseRuleObject(obj, source, defaultPriority, implicitTarget, defaultSlot, variant, logWarning, out rule);
+        }
+        catch (Exception ex)
+        {
+            logWarning($"[ConnectedTextures] Malformed rule '{source}': {ex.Message}; skipping.");
+            rule = null;
+            return false;
+        }
+    }
+
     private static bool TryParseRuleObject(
         JObject obj,
         string source,
@@ -332,6 +355,11 @@ internal static class RuleJsonParser
                 var list = new List<string>(tileArr.Count);
                 foreach (JToken item in tileArr)
                 {
+                    if (item.Type != JTokenType.String)
+                    {
+                        logWarning($"[ConnectedTextures] Rule '{source}' contains non-string entry in 'tiles'; skipping rule.");
+                        return false;
+                    }
                     string? entry = item.Value<string>();
                     if (!string.IsNullOrWhiteSpace(entry))
                     {
@@ -371,7 +399,17 @@ internal static class RuleJsonParser
             weights = new int[weightArr.Count];
             for (int i = 0; i < weightArr.Count; i++)
             {
-                weights[i] = System.Math.Max(0, weightArr[i].Value<int>());
+                JToken wt = weightArr[i];
+                if (wt.Type == JTokenType.Integer)
+                {
+                    long val = wt.Value<long>();
+                    weights[i] = val <= 0 ? 0 : (val > int.MaxValue ? int.MaxValue : (int)val);
+                }
+                else
+                {
+                    logWarning($"[ConnectedTextures] Rule '{source}' has non-integer weight at index {i}; skipping rule.");
+                    return false;
+                }
             }
         }
 
@@ -646,6 +684,10 @@ internal static class RuleJsonParser
             var list = new List<string>(arr.Count);
             foreach (JToken item in arr)
             {
+                if (item.Type != JTokenType.String)
+                {
+                    continue;
+                }
                 string? s = item.Value<string>();
                 if (!string.IsNullOrWhiteSpace(s))
                 {

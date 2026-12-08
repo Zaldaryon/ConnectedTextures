@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Кіраванне і праверка правілаў ConnectedTextures",
+  "cmd-reload-desc": "Перазагрузіць правілы злучаных тэкстур і перабудаваць тайлы атласа",
+  "cmd-inspect-desc": "Праверыць стан злучанай тэкстуры абранага блока",
+  "cmd-stats-desc": "Паказаць статыстыку скампіляваных злучаных тэкстур",
+  "cmd-reloading": "[ConnectedTextures] Перазагрузка правілаў і тэкстур...",
+  "cmd-reloaded": "[ConnectedTextures] Перазагружана {0} правілаў для {1} блокаў ({2} тайлаў, {3} дэдуплікавана) за {4} мс.",
+  "cmd-stats": "[ConnectedTextures] Блокі: {0} | Правілы: {1} | Тайлы: {2} | Дэдуплікавана: {3} | Апошняя зборка: {4} мс",
+  "cmd-inspect-none": "[ConnectedTextures] Паглядзіце на блок, каб праверыць яго злучаную тэкстуру.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Блок {0} не мае актыўных правілаў злучаных тэкстур.",
+  "cmd-inspect-header": "[ConnectedTextures] Блок {0} (грань: {1}, правілаў: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   рэжым={0}, слот={1}, маска=0x{2:X2}, тайл={3}, subId={4}"
 }

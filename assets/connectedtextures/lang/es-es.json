@@ -1,14 +1,13 @@
 {
   "cmd-desc": "Gestionar e inspeccionar reglas de ConnectedTextures",
-  "cmd-reload-desc": "Recargar reglas de texturas conectadas y reconstruir el atlas",
+  "cmd-reload-desc": "Recargar reglas de texturas conectadas y reconstruir los tiles del atlas",
   "cmd-inspect-desc": "Inspeccionar el estado de textura conectada del bloque apuntado",
-  "cmd-stats-desc": "Mostrar estadísticas de texturas conectadas compiladas",
+  "cmd-stats-desc": "Mostrar estadísticas compiladas de texturas conectadas",
   "cmd-reloading": "[ConnectedTextures] Recargando reglas y texturas...",
-  "cmd-reloaded": "[ConnectedTextures] Recargadas {0} reglas en {1} bloques ({2} tiles generados, {3} deduplicados) en {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Bloques: {0} | Reglas: {1} | Tiles: {2} | Deduplicados: {3} | Último bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Apunta a un bloque para inspeccionar su estado.",
+  "cmd-reloaded": "[ConnectedTextures] {0} reglas recargadas en {1} bloques ({2} tiles generados, {3} deduplicados) en {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Bloques: {0} | Reglas: {1} | Tiles generados: {2} | Deduplicados: {3} | Último procesado: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Mira a un bloque para inspeccionar su estado de textura conectada.",
   "cmd-inspect-no-rules": "[ConnectedTextures] El bloque {0} no tiene reglas activas de textura conectada.",
   "cmd-inspect-header": "[ConnectedTextures] Bloque {0} (cara: {1}, reglas: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] El snapshot de texturas conectadas aún no está inicializado."
+  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, ranura={1}, máscara=0x{2:X2}, tile={3}, subId={4}"
 }

@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Quản lý và kiểm tra quy tắc ConnectedTextures",
+  "cmd-reload-desc": "Tải lại quy tắc họa tiết nối liền và dựng lại ô atlas",
+  "cmd-inspect-desc": "Kiểm tra trạng thái họa tiết nối liền của khối đang nhắm tới",
+  "cmd-stats-desc": "Hiển thị thống kê họa tiết nối liền đã biên dịch",
+  "cmd-reloading": "[ConnectedTextures] Đang tải lại quy tắc và họa tiết...",
+  "cmd-reloaded": "[ConnectedTextures] Đã tải lại {0} quy tắc trên {1} khối ({2} ô đã tạo, {3} ô gộp trùng) trong {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Khối: {0} | Quy tắc: {1} | Ô đã tạo: {2} | Gộp trùng: {3} | Lần dựng cuối: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Hãy nhìn vào một khối để kiểm tra trạng thái họa tiết nối liền.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Khối {0} không có quy tắc họa tiết nối liền nào đang hoạt động.",
+  "cmd-inspect-header": "[ConnectedTextures] Khối {0} (mặt: {1}, quy tắc: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   chế độ={0}, khe={1}, mặt nạ=0x{2:X2}, ô={3}, subId={4}"
 }

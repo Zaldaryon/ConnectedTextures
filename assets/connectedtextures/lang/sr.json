@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Upravljanje i provera pravila za ConnectedTextures",
+  "cmd-reload-desc": "Ponovo učitaj pravila povezanih tekstura i ponovo izgradi pločice atlasa",
+  "cmd-inspect-desc": "Proveri stanje povezane teksture za naciljani blok",
+  "cmd-stats-desc": "Prikaži kompajliranu statistiku povezanih tekstura",
+  "cmd-reloading": "[ConnectedTextures] Ponovno učitavanje pravila i tekstura...",
+  "cmd-reloaded": "[ConnectedTextures] Ponovo učitano {0} pravila za {1} blokova ({2} generisanih pločica, {3} deduplikovano) za {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Blokovi: {0} | Pravila: {1} | Pločice: {2} | Deduplikovano: {3} | Poslednja izrada: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Pogledajte blok da biste proverili stanje njegove povezane teksture.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} nema aktivnih pravila povezanih tekstura.",
+  "cmd-inspect-header": "[ConnectedTextures] Blok {0} (strana: {1}, pravila: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, pločica={3}, subId={4}"
 }

@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "إدارة وفحص قواعد ConnectedTextures",
+  "cmd-reload-desc": "إعادة تحميل قواعد القوام المتصل وإعادة بناء مربعات الأطلس",
+  "cmd-inspect-desc": "فحص حالة القوام المتصل للكتلة المستهدفة",
+  "cmd-stats-desc": "عرض إحصائيات القوام المتصل المجمعة",
+  "cmd-reloading": "[ConnectedTextures] جارٍ إعادة تحميل القواعد والقوام...",
+  "cmd-reloaded": "[ConnectedTextures] تمت إعادة تحميل {0} قاعدة عبر {1} كتلة ({2} مربعًا مُعدًا، {3} مكررًا محذوفًا) خلال {4} مللي ثانية.",
+  "cmd-stats": "[ConnectedTextures] الكتل: {0} | القواعد: {1} | المربعات المُعدة: {2} | المحذوفة المكررة: {3} | آخر بناء: {4} مللي ثانية",
+  "cmd-inspect-none": "[ConnectedTextures] انظر إلى كتلة لفحص حالة القوام المتصل الخاصة بها.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] الكتلة {0} لا تحتوي على قواعد نشطة للقوام المتصل.",
+  "cmd-inspect-header": "[ConnectedTextures] الكتلة {0} (الوجه: {1}، القواعد: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   الوضع={0}، الخانة={1}، القناع=0x{2:X2}، المربع={3}، subId={4}"
 }

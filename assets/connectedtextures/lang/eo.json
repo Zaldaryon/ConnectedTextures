@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Administri kaj inspekti regulojn de ConnectedTextures",
+  "cmd-reload-desc": "Reŝargi regulojn de konektitaj teksturoj kaj rekonstrui atlasajn kahelojn",
+  "cmd-inspect-desc": "Inspekti staton de konektita teksturo por la celita bloko",
+  "cmd-stats-desc": "Montri kompilitajn statistikojn de konektitaj teksturoj",
+  "cmd-reloading": "[ConnectedTextures] Reŝargante regulojn kaj teksturojn...",
+  "cmd-reloaded": "[ConnectedTextures] Reŝargis {0} regulojn tra {1} blokoj ({2} bakitaj kaheloj, {3} senobligitaj) en {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Blokoj: {0} | Reguloj: {1} | Bakitaj kaheloj: {2} | Senobligitaj: {3} | Lasta bako: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Rigardu blokon por inspekti ĝian konektitan teksturon.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Bloko {0} ne havas aktivajn regulojn de konektitaj teksturoj.",
+  "cmd-inspect-header": "[ConnectedTextures] Bloko {0} (flanko: {1}, reguloj: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   reĝimo={0}, fendo={1}, masko=0x{2:X2}, kahelo={3}, subId={4}"
 }

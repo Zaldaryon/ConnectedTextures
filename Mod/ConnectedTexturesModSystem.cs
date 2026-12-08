@@ -54,6 +54,12 @@ public class ConnectedTexturesModSystem : ModSystem
     public override void StartClientSide(ICoreClientAPI api)
     {
         ConnectedTexturesCommands.Register(api, this);
+        api.Event.ReloadTextures += OnVanillaReloadTextures;
+    }
+
+    private void OnVanillaReloadTextures()
+    {
+        RebuildRuntime();
     }
 
     internal void OnBlockAtlasPopulatePostfix(BlockTextureAtlasManager atlasManager)
@@ -82,10 +88,24 @@ public class ConnectedTexturesModSystem : ModSystem
         ConnectedTextureSnapshot built = atlasBaker.BakeRuntime(game.BlockAtlasManager);
         Volatile.Write(ref snapshot, built);
 
-        // Refresh inventory/handbook meshes and visible nearby chunks cleanly on the main thread
+        // Refresh all inventory/handbook meshes to completion (vanilla pauses every 60ms)
         try
         {
-            game.TesselatorManager?.TesselateBlocksForInventory(game.Blocks, 0, game.Blocks.Count);
+            var tm = game.TesselatorManager;
+            if (tm != null && game.Blocks != null)
+            {
+                int total = game.Blocks.Count;
+                int offset = 0;
+                while (offset < total)
+                {
+                    int next = tm.TesselateBlocksForInventory(game.Blocks, offset, total);
+                    if (next <= offset)
+                    {
+                        break;
+                    }
+                    offset = next;
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -106,36 +126,57 @@ public class ConnectedTexturesModSystem : ModSystem
 
     private static void RefreshLoadedChunks(ClientMain game)
     {
-        if (game.player?.Entity == null)
+        ClientWorldMap? worldMap = game.WorldMap;
+        if (worldMap == null)
         {
             return;
         }
 
-        int pcx = (int)game.player.Entity.Pos.X / 32;
-        int pcy = (int)game.player.Entity.Pos.Y / 32;
-        int pcz = (int)game.player.Entity.Pos.Z / 32;
-        int radius = System.Math.Max(2, ClientSettings.ViewDistance / 32);
-
-        for (int dx = -radius; dx <= radius; dx++)
+        var chunks = VintagestoryInternals.ClientWorldMapChunks(worldMap);
+        object chunksLock = VintagestoryInternals.ClientWorldMapChunksLock(worldMap);
+        if (chunks == null || chunksLock == null)
         {
-            for (int dz = -radius; dz <= radius; dz++)
+            return;
+        }
+
+        long[] keys;
+        lock (chunksLock)
+        {
+            if (chunks.Count == 0)
             {
-                for (int dy = -2; dy <= 2; dy++)
-                {
-                    int cx = pcx + dx;
-                    int cy = pcy + dy;
-                    int cz = pcz + dz;
-                    if (game.WorldMap.IsValidChunkPosFast(cx, cy, cz))
-                    {
-                        game.WorldMap.MarkChunkDirty(cx, cy, cz, priority: System.Math.Abs(dx) <= 1 && System.Math.Abs(dz) <= 1);
-                    }
-                }
+                return;
             }
+            keys = new long[chunks.Count];
+            chunks.Keys.CopyTo(keys, 0);
+        }
+
+        long mulX = worldMap.index3dMulX;
+        long mulZ = worldMap.index3dMulZ;
+        if (mulX <= 0 || mulZ <= 0)
+        {
+            return;
+        }
+
+        // Exact inverse of MapUtil.Index3dL(x, y, z, mulX, mulZ) = (y * mulZ + z) * mulX + x
+        for (int i = 0; i < keys.Length; i++)
+        {
+            long key = keys[i];
+            int cx = (int)(key % mulX);
+            long rem = key / mulX;
+            int cz = (int)(rem % mulZ);
+            int cy = (int)(rem / mulZ);
+            worldMap.MarkChunkDirty(cx, cy, cz, priority: false, sunRelight: false, null, fireEvent: false);
         }
     }
 
     public override void Dispose()
     {
+        if (capi != null)
+        {
+            capi.Event.ReloadTextures -= OnVanillaReloadTextures;
+            atlasBaker?.RestoreAllInventoryTextures(capi.World?.Blocks);
+        }
+
         if (ReferenceEquals(Volatile.Read(ref activeInstance), this))
         {
             Volatile.Write(ref activeInstance, null);

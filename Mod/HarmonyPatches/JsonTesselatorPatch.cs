@@ -7,6 +7,7 @@ namespace ConnectedTextures.Mod.HarmonyPatches;
 internal static class JsonTesselatorPatch
 {
     internal static void Prefix(
+        int lodlevel,
         TCTCache vars,
         ref IJsonTesselatorHooks? hooks,
         out ConnectedJsonHooks? __state)
@@ -26,7 +27,7 @@ internal static class JsonTesselatorPatch
             return;
         }
 
-        ConnectedJsonHooks activeHook = ConnectedJsonHooks.Acquire(snapshot, hooks);
+        ConnectedJsonHooks activeHook = ConnectedJsonHooks.Acquire(snapshot, hooks, lodlevel);
         hooks = activeHook;
         __state = activeHook;
     }

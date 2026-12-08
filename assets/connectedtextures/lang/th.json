@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "จัดการและตรวจสอบกฎของ ConnectedTextures",
+  "cmd-reload-desc": "โหลดกฎเท็กซ์เจอร์แบบเชื่อมต่อใหม่และสร้างไทล์ในแอตลาสใหม่",
+  "cmd-inspect-desc": "ตรวจสอบสถานะเท็กซ์เจอร์แบบเชื่อมต่อของบล็อกที่เล็งอยู่",
+  "cmd-stats-desc": "แสดงสถิติเท็กซ์เจอร์แบบเชื่อมต่อที่คอมไพล์แล้ว",
+  "cmd-reloading": "[ConnectedTextures] กำลังโหลดกฎและเท็กซ์เจอร์ใหม่...",
+  "cmd-reloaded": "[ConnectedTextures] โหลดใหม่ {0} กฎใน {1} บล็อก (สร้างไทล์ {2} ชิ้น, ตัดซ้ำ {3} ชิ้น) ใน {4} มิลลิวินาที",
+  "cmd-stats": "[ConnectedTextures] บล็อก: {0} | กฎ: {1} | ไทล์ที่สร้าง: {2} | ตัดซ้ำ: {3} | การสร้างล่าสุด: {4} มิลลิวินาที",
+  "cmd-inspect-none": "[ConnectedTextures] มองไปที่บล็อกเพื่อตรวจสอบสถานะเท็กซ์เจอร์แบบเชื่อมต่อ",
+  "cmd-inspect-no-rules": "[ConnectedTextures] บล็อก {0} ไม่มีกฎเท็กซ์เจอร์แบบเชื่อมต่อที่ใช้งานอยู่",
+  "cmd-inspect-header": "[ConnectedTextures] บล็อก {0} (ด้าน: {1}, กฎ: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
 }

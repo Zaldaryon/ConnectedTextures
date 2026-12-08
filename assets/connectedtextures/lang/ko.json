@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "ConnectedTextures 규칙 관리 및 검사",
+  "cmd-reload-desc": "연결 텍스처 규칙을 다시 불러오고 아틀라스 타일을 재구성합니다",
+  "cmd-inspect-desc": "바라보는 블록의 연결 텍스처 상태를 검사합니다",
+  "cmd-stats-desc": "컴파일된 연결 텍스처 통계를 표시합니다",
+  "cmd-reloading": "[ConnectedTextures] 규칙과 텍스처를 다시 불러오는 중...",
+  "cmd-reloaded": "[ConnectedTextures] {1}개 블록의 {0}개 규칙을 다시 불러왔습니다(생성된 타일 {2}개, 중복 제거 {3}개, {4} ms).",
+  "cmd-stats": "[ConnectedTextures] 블록: {0} | 규칙: {1} | 생성된 타일: {2} | 중복 제거: {3} | 마지막 생성: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] 연결 텍스처 상태를 검사하려면 블록을 바라보세요.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] 블록 {0}에 활성화된 연결 텍스처 규칙이 없습니다.",
+  "cmd-inspect-header": "[ConnectedTextures] 블록 {0} (면: {1}, 규칙: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
 }

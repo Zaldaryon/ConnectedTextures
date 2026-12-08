@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Gérer et inspecter les règles de ConnectedTextures",
-  "cmd-reload-desc": "Recharger les règles de textures connectées et reconstruire l'atlas",
+  "cmd-desc": "Gérer et inspecter les règles ConnectedTextures",
+  "cmd-reload-desc": "Recharger les règles de textures connectées et reconstruire les tuiles de l'atlas",
   "cmd-inspect-desc": "Inspecter l'état de texture connectée du bloc ciblé",
-  "cmd-stats-desc": "Afficher les statistiques des textures connectées compilées",
-  "cmd-reloading": "[ConnectedTextures] Rechargement des règles et textures...",
-  "cmd-reloaded": "[ConnectedTextures] {0} règles rechargées sur {1} blocs ({2} tuiles, {3} dédupliquées) en {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocs : {0} | Règles : {1} | Tuiles : {2} | Dédupliquées : {3} | Dernier bake : {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Visez un bloc pour inspecter son état.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Le bloc {0} n'a aucune règle de texture connectée active.",
+  "cmd-stats-desc": "Afficher les statistiques compilées des textures connectées",
+  "cmd-reloading": "[ConnectedTextures] Rechargement des règles et des textures...",
+  "cmd-reloaded": "[ConnectedTextures] {0} règles rechargées sur {1} blocs ({2} tuiles générées, {3} dédupliquées) en {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Blocs : {0} | Règles : {1} | Tuiles générées : {2} | Dédupliquées : {3} | Dernière compilation : {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Regardez un bloc pour inspecter son état de texture connectée.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Le bloc {0} n'a aucune règle active de texture connectée.",
   "cmd-inspect-header": "[ConnectedTextures] Bloc {0} (face : {1}, règles : {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Le snapshot de textures connectées n'est pas encore initialisé."
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, masque=0x{2:X2}, tuile={3}, subId={4}"
 }

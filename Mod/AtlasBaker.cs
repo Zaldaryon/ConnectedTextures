@@ -13,6 +13,7 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Util;
 using Vintagestory.Client.NoObf;
 
 namespace ConnectedTextures.Mod;
@@ -23,12 +24,12 @@ namespace ConnectedTextures.Mod;
 /// </summary>
 internal sealed class AtlasBaker
 {
-    private static readonly FieldInfo? CurrentAtlasField = AccessTools.Field(typeof(TextureAtlasManager), "currentAtlas");
-    private static readonly FieldInfo? TextureSubIdField = AccessTools.Field(typeof(TextureAtlasManager), "textureSubId");
     private static readonly Regex NaturalNumberRegex = new(@"\d+", RegexOptions.Compiled);
 
     private readonly ICoreClientAPI capi;
     private readonly ConnectedTexturesApiImpl apiImpl;
+    private readonly List<int> allocatedCtmSubIds = new();
+    private readonly Dictionary<(int blockId, string slotCode), CompositeTexture> originalInventoryTextures = new();
 
     internal AtlasBaker(ICoreClientAPI capi, ConnectedTexturesApiImpl apiImpl)
     {
@@ -46,10 +47,64 @@ internal sealed class AtlasBaker
         return BakeCore(atlasManager, startupPhase: false);
     }
 
+    internal void RestoreAllInventoryTextures(IList<Block>? blocks)
+    {
+        if (originalInventoryTextures.Count == 0)
+        {
+            return;
+        }
+
+        if (blocks != null)
+        {
+            foreach (var kv in originalInventoryTextures)
+            {
+                int blockId = kv.Key.blockId;
+                if ((uint)blockId < (uint)blocks.Count && blocks[blockId]?.TexturesInventory != null)
+                {
+                    blocks[blockId].TexturesInventory[kv.Key.slotCode] = kv.Value;
+                }
+            }
+        }
+        originalInventoryTextures.Clear();
+    }
+
+    private void FreeAllocatedCtmAtlasSlots(BlockTextureAtlasManager atlasManager)
+    {
+        if (allocatedCtmSubIds.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < allocatedCtmSubIds.Count; i++)
+        {
+            try
+            {
+                atlasManager.FreeTextureSpace(allocatedCtmSubIds[i]);
+            }
+            catch
+            {
+                // Ignore individual stale sub-IDs if atlas was reinitialized externally
+            }
+        }
+        allocatedCtmSubIds.Clear();
+    }
+
     private ConnectedTextureSnapshot BakeCore(BlockTextureAtlasManager atlasManager, bool startupPhase)
     {
         var sw = Stopwatch.StartNew();
         IList<Block>? blocks = capi.World?.Blocks;
+
+        if (!startupPhase)
+        {
+            RestoreAllInventoryTextures(blocks);
+            FreeAllocatedCtmAtlasSlots(atlasManager);
+        }
+        else
+        {
+            allocatedCtmSubIds.Clear();
+            originalInventoryTextures.Clear();
+        }
+
         if (blocks == null || blocks.Count == 0)
         {
             return ConnectedTextureSnapshot.Empty;
@@ -122,12 +177,14 @@ internal sealed class AtlasBaker
         bool hasDiagonalRules = false;
 
         int nextStartupSubId = 0;
+        int initialCounterVal = 0;
         var startupInsertedSubIds = new List<int>();
         if (startupPhase)
         {
             int curPosLen = atlasManager.TextureAtlasPositionsByTextureSubId?.Length ?? 0;
-            int counterVal = TextureSubIdField != null ? (int)(TextureSubIdField.GetValue(atlasManager) ?? curPosLen) : curPosLen;
-            nextStartupSubId = System.Math.Max(curPosLen, counterVal);
+            initialCounterVal = (int)(VintagestoryInternals.AtlasTextureSubId.GetValue(atlasManager) ?? curPosLen);
+            // Always start densely at curPosLen so TextureAtlasPositionsByTextureSubId never gets null holes
+            nextStartupSubId = curPosLen;
         }
 
         int InsertBitmap(RawBitmap bmp)
@@ -161,6 +218,7 @@ internal sealed class AtlasBaker
                 }
             }
 
+            allocatedCtmSubIds.Add(subId);
             bakedTileCount++;
             if (!insertedPixelCache.TryGetValue(hash, out bucket))
             {
@@ -187,34 +245,52 @@ internal sealed class AtlasBaker
                 int baseSubId = compositeTex.Baked?.TextureSubId ?? -1;
                 if (baseSubId < 0) continue;
 
-                // Resolve variants if preserveAlternates is requested on compositing modes
-                var sourceVariants = new List<(int subId, AssetLocation? baseAsset)>
-                {
-                    (baseSubId, rule.Base != null ? new AssetLocation(rule.Base) : compositeTex.Base)
-                };
+                // Collect primary subId plus ALL BakedVariants and BakedTiles so alternating/tiled blocks
+                // always match their face's sourceTextureSubId during tessellation.
+                AssetLocation? primaryBaseLoc = rule.Base != null
+                    ? new AssetLocation(rule.Base)
+                    : (compositeTex.Baked?.BakedName ?? compositeTex.Base);
+                bool primaryUsesCompositeLoader = rule.Base == null && compositeTex.Baked?.BakedName != null;
 
-                if (rule.PreserveAlternates
-                    && (rule.Mode == ConnectedTextureMode.Border || rule.Mode == ConnectedTextureMode.Overlay)
-                    && compositeTex.Baked?.BakedVariants != null)
+                var sourceVariants = new List<(int subId, AssetLocation? baseAsset, bool useCompositeLoader)>
                 {
-                    var bakedVariants = compositeTex.Baked.BakedVariants;
-                    for (int v = 0; v < bakedVariants.Length; v++)
+                    (baseSubId, primaryBaseLoc, primaryUsesCompositeLoader)
+                };
+                var seenSubIds = new HashSet<int> { baseSubId };
+
+                bool preservePerVariantBase = rule.PreserveAlternates
+                    && (rule.Mode == ConnectedTextureMode.Border || rule.Mode == ConnectedTextureMode.Overlay);
+
+                void AddBakedSubTextures(BakedCompositeTexture[]? list)
+                {
+                    if (list == null) return;
+                    for (int v = 0; v < list.Length; v++)
                     {
-                        if (bakedVariants[v].TextureSubId != baseSubId)
+                        int vSubId = list[v].TextureSubId;
+                        if (vSubId >= 0 && seenSubIds.Add(vSubId))
                         {
-                            sourceVariants.Add((bakedVariants[v].TextureSubId, bakedVariants[v].BakedName));
+                            AssetLocation? vBase = preservePerVariantBase && list[v].BakedName != null
+                                ? list[v].BakedName
+                                : primaryBaseLoc;
+                            bool vUseComposite = preservePerVariantBase
+                                ? list[v].BakedName != null
+                                : primaryUsesCompositeLoader;
+                            sourceVariants.Add((vSubId, vBase, vUseComposite));
                         }
                     }
                 }
 
+                AddBakedSubTextures(compositeTex.Baked?.BakedVariants);
+                AddBakedSubTextures(compositeTex.Baked?.BakedTiles);
+
                 bool updatedInventoryForSlot = false;
 
-                foreach (var (srcSubId, baseAssetLoc) in sourceVariants)
+                foreach (var (srcSubId, baseAssetLoc, useCompositeLoader) in sourceVariants)
                 {
                     string cacheKey = BuildTileSetCacheKey(rule, baseAssetLoc, srcSubId);
                     if (!bakedTileSetCache.TryGetValue(cacheKey, out var bakedSet))
                     {
-                        if (!TryBakeTileSet(rule, baseAssetLoc, srcSubId, decodedBitmapCache, InsertBitmap, warn, out var tileSubIds, out bool collapsedTo16, out int localDedup))
+                        if (!TryBakeTileSet(rule, baseAssetLoc, useCompositeLoader, srcSubId, decodedBitmapCache, InsertBitmap, warn, out var tileSubIds, out bool collapsedTo16, out int localDedup))
                         {
                             continue;
                         }
@@ -226,7 +302,7 @@ internal sealed class AtlasBaker
                     int[]? cumulativeWeights = BuildCumulativeWeights(rule.Mode, rule.Weights, bakedSet.tileSubIds.Length);
                     var compiled = new CompiledFaceRule(
                         rule.Mode,
-                        binding.TextureSlot == "*" && block.DrawType != EnumDrawType.JSON ? -1 : srcSubId,
+                        srcSubId,
                         binding.FaceMask,
                         rule.Connect.InnerSeams,
                         bakedSet.tileSubIds,
@@ -252,7 +328,8 @@ internal sealed class AtlasBaker
                         hasDiagonalRules = true;
                     }
 
-                    // Update TexturesInventory with isolated tile (index 0) for visual replacement modes
+                    // Update TexturesInventory with a cloned CompositeTexture using isolated tile (index 0)
+                    // without ever mutating block.Textures or shared basicTexturesCache entries.
                     if (!updatedInventoryForSlot && ShouldSubstituteInventoryTexture(rule.Mode) && bakedSet.tileSubIds.Length > 0)
                     {
                         SubstituteInventoryTexture(block, slotCode, bakedSet.tileSubIds[0]);
@@ -270,7 +347,7 @@ internal sealed class AtlasBaker
             {
                 Array.Resize(ref atlasManager.TextureAtlasPositionsByTextureSubId, nextStartupSubId);
             }
-            TextureSubIdField?.SetValue(atlasManager, nextStartupSubId);
+            VintagestoryInternals.AtlasTextureSubId.SetValue(atlasManager, System.Math.Max(initialCounterVal, nextStartupSubId));
         }
 
         int maxBlockId = 0;
@@ -317,7 +394,7 @@ internal sealed class AtlasBaker
 
     private int InsertStartupAtlasBitmap(BlockTextureAtlasManager atlasManager, RawBitmap bmp, ref int nextSubId)
     {
-        TextureAtlas? currentAtlas = CurrentAtlasField?.GetValue(atlasManager) as TextureAtlas;
+        TextureAtlas? currentAtlas = VintagestoryInternals.AtlasCurrentAtlas.GetValue(atlasManager) as TextureAtlas;
         if (currentAtlas == null)
         {
             return -1;
@@ -341,6 +418,7 @@ internal sealed class AtlasBaker
     private bool TryBakeTileSet(
         ConnectedTextureRuleSpec rule,
         AssetLocation? baseAssetLoc,
+        bool useCompositeLoader,
         int baseSubId,
         Dictionary<string, RawBitmap?> bitmapCache,
         System.Func<RawBitmap, int> insertBitmap,
@@ -362,7 +440,7 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                RawBitmap? baseBmp = rule.ReplaceBase ? null : LoadSingleTexture(baseAssetLoc, bitmapCache, warn, rule.Source);
+                RawBitmap? baseBmp = rule.ReplaceBase ? null : LoadBaseTexture(baseAssetLoc, useCompositeLoader, bitmapCache, warn, rule.Source);
                 if (!CompactTileStitcher.StitchBorder(baseBmp, overlay4!, rule.BlendMode, rule.ReplaceBase, out var stitched, out var err))
                 {
                     warn($"[ConnectedTextures] Rule '{rule.Source}': {err}");
@@ -395,7 +473,7 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                RawBitmap? baseBmp = LoadSingleTexture(baseAssetLoc, bitmapCache, warn, rule.Source);
+                RawBitmap? baseBmp = LoadBaseTexture(baseAssetLoc, useCompositeLoader, bitmapCache, warn, rule.Source);
                 if (baseBmp == null) return false;
 
                 if (!CompactTileStitcher.StitchOverlay(baseBmp, ovTiles!, rule.BlendMode, out var stitched, out var err))
@@ -526,16 +604,23 @@ internal sealed class AtlasBaker
             return false;
         }
 
-        // Wildcard multi-file mode (e.g. "mymod:block/glass/ctm/*")
-        if (pathSpec.EndsWith("/*", StringComparison.Ordinal) || pathSpec.Contains('*'))
+        // Wildcard multi-file mode (e.g. "mymod:block/glass/ctm/*" or "mymod:block/glass/*.png")
+        if (pathSpec.Contains('*'))
         {
             var loc = NormalizeTextureLocation(new AssetLocation(pathSpec), withExtension: false);
-            string prefix = loc.Path.TrimEnd('*');
-            List<IAsset> assets = capi.Assets.GetMany(prefix, loc.Domain);
+            string pattern = loc.Path;
+            int starIdx = pattern.IndexOf('*');
+            int lastSlashBeforeStar = starIdx > 0 ? pattern.LastIndexOf('/', starIdx - 1) : -1;
+            string parentPrefix = lastSlashBeforeStar >= 0 ? pattern.Substring(0, lastSlashBeforeStar + 1) : "textures/";
+            string matchPattern = pattern.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? pattern : pattern + ".png";
+
+            List<IAsset> assets = capi.Assets.GetMany(parentPrefix, loc.Domain);
             var pngAssets = new List<IAsset>();
             for (int i = 0; i < assets.Count; i++)
             {
-                if (assets[i].Location.Path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                string assetPath = assets[i].Location.Path;
+                if (assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                    && WildcardUtil.Match(matchPattern, assetPath))
                 {
                     pngAssets.Add(assets[i]);
                 }
@@ -575,6 +660,43 @@ internal sealed class AtlasBaker
             return false;
         }
         return true;
+    }
+
+    private RawBitmap? LoadBaseTexture(AssetLocation? rawLoc, bool useCompositeLoader, Dictionary<string, RawBitmap?> cache, Action<string> warn, string source)
+    {
+        if (rawLoc == null)
+        {
+            warn($"[ConnectedTextures] Rule '{source}': base texture location is null.");
+            return null;
+        }
+
+        if (useCompositeLoader && capi.World is ClientMain game)
+        {
+            string key = "composite:" + rawLoc;
+            if (cache.TryGetValue(key, out var cached))
+            {
+                return cached;
+            }
+
+            try
+            {
+                BakedBitmap baked = TextureAtlasManager.LoadCompositeBitmap(game, new AssetLocationAndSource(rawLoc));
+                if (baked?.TexturePixels != null && baked.Width > 0 && baked.Height > 0)
+                {
+                    var copy = new int[baked.TexturePixels.Length];
+                    Array.Copy(baked.TexturePixels, copy, copy.Length);
+                    var raw = new RawBitmap(baked.Width, baked.Height, copy);
+                    cache[key] = raw;
+                    return raw;
+                }
+            }
+            catch (Exception ex)
+            {
+                warn($"[ConnectedTextures] Rule '{source}': composite base load failed for '{rawLoc}': {ex.Message}");
+            }
+        }
+
+        return LoadSingleTexture(rawLoc, cache, warn, source);
     }
 
     private RawBitmap? LoadSingleTexture(AssetLocation? rawLoc, Dictionary<string, RawBitmap?> cache, Action<string> warn, string source)
@@ -667,7 +789,7 @@ internal sealed class AtlasBaker
             ConnectedTextureMode.Fixed => 1,
             ConnectedTextureMode.Repeat => repeatW * repeatH,
             ConnectedTextureMode.Random => 0,
-            ConnectedTextureMode.Overlay => 0,
+            ConnectedTextureMode.Overlay => 4,
             _ => 0
         };
     }
@@ -720,17 +842,37 @@ internal sealed class AtlasBaker
             && mode != ConnectedTextureMode.Overlay;
     }
 
-    private static void SubstituteInventoryTexture(Block block, string slotCode, int isolatedSubId)
+    private void SubstituteInventoryTexture(Block block, string slotCode, int isolatedSubId)
     {
         if (block.TexturesInventory == null || isolatedSubId < 0)
         {
             return;
         }
 
-        if (block.TexturesInventory.TryGetValue(slotCode, out var invTex) && invTex?.Baked != null)
+        if (!block.TexturesInventory.TryGetValue(slotCode, out var invTex) || invTex?.Baked == null)
         {
-            invTex.Baked.TextureSubId = isolatedSubId;
+            return;
         }
+
+        var key = (block.BlockId, slotCode);
+        if (!originalInventoryTextures.ContainsKey(key))
+        {
+            originalInventoryTextures[key] = invTex;
+        }
+
+        // Clone both CompositeTexture and BakedCompositeTexture so block.Textures and basicTexturesCache
+        // remain completely untouched (never mutate shared BakedCompositeTexture.TextureSubId in place).
+        CompositeTexture cloned = invTex.Clone();
+        BakedCompositeTexture origBaked = invTex.Baked;
+        cloned.Baked = new BakedCompositeTexture
+        {
+            BakedName = origBaked.BakedName,
+            TextureSubId = isolatedSubId,
+            BakedVariants = origBaked.BakedVariants,
+            BakedTiles = origBaked.BakedTiles,
+            TilesWidth = origBaked.TilesWidth
+        };
+        block.TexturesInventory[slotCode] = cloned;
     }
 
     private static int[]? BuildCumulativeWeights(ConnectedTextureMode mode, int[]? weights, int tileCount)
@@ -740,14 +882,27 @@ internal sealed class AtlasBaker
             return null;
         }
 
-        var cum = new int[tileCount];
-        int sum = 0;
+        long total = 0;
         for (int i = 0; i < tileCount; i++)
         {
-            sum += System.Math.Max(0, weights[i]);
-            cum[i] = sum;
+            total += System.Math.Max(0, weights[i]);
         }
-        return sum > 0 ? cum : null;
+        if (total <= 0)
+        {
+            return null;
+        }
+
+        var cum = new int[tileCount];
+        long running = 0;
+        bool scaleDown = total > int.MaxValue;
+        for (int i = 0; i < tileCount; i++)
+        {
+            running += System.Math.Max(0, weights[i]);
+            cum[i] = scaleDown
+                ? (int)System.Math.Clamp((running * (double)int.MaxValue) / total, 1, int.MaxValue)
+                : (int)running;
+        }
+        return cum;
     }
 
     private static string BuildTileSetCacheKey(ConnectedTextureRuleSpec rule, AssetLocation? baseLoc, int baseSubId)

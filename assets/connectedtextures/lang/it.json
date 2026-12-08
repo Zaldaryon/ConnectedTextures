@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Gestisci e ispeziona le regole di ConnectedTextures",
+  "cmd-reload-desc": "Ricarica le regole delle texture connesse e ricostruisci i riquadri dell'atlante",
+  "cmd-inspect-desc": "Ispeziona lo stato della texture connessa per il blocco puntato",
+  "cmd-stats-desc": "Mostra le statistiche compilate delle texture connesse",
+  "cmd-reloading": "[ConnectedTextures] Ricaricamento di regole e texture...",
+  "cmd-reloaded": "[ConnectedTextures] Ricaricate {0} regole su {1} blocchi ({2} riquadri generati, {3} deduplicati) in {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Blocchi: {0} | Regole: {1} | Riquadri generati: {2} | Deduplicati: {3} | Ultima compilazione: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Guarda un blocco per ispezionare lo stato della texture connessa.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Il blocco {0} non ha regole attive di texture connessa.",
+  "cmd-inspect-header": "[ConnectedTextures] Blocco {0} (faccia: {1}, regole: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, slot={1}, maschera=0x{2:X2}, riquadro={3}, subId={4}"
 }

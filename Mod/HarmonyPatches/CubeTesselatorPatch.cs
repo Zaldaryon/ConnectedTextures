@@ -91,6 +91,12 @@ internal static class CubeTesselatorPatch
                 }
             }
 
+            if ((uint)finalSubId >= (uint)positions.Length || positions[finalSubId] == null)
+            {
+                if (positions.Length == 0 || positions[0] == null) continue;
+                finalSubId = 0;
+            }
+
             TextureAtlasPosition texPos = positions[finalSubId];
             if ((uint)texPos.atlasNumber >= (uint)poolForPass.Length)
             {

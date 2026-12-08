@@ -16,6 +16,9 @@ internal static class DiagonalChunkDirtyPatch
     [ThreadStatic]
     private static List<Vec3i>? bulkDiagonalScratch;
 
+    [ThreadStatic]
+    private static HashSet<Vec3i>? bulkDiagonalSeen;
+
     internal static void MarkAdjacentNeighboursDirtyPostfix(
         WorldMap ___worldmap,
         int cx,
@@ -25,7 +28,7 @@ internal static class DiagonalChunkDirtyPatch
         int ly,
         int lz)
     {
-        if (!HasActiveDiagonalRules() || ___worldmap == null)
+        if (!HasActiveDiagonalRules() || ___worldmap is not ClientWorldMap clientMap)
         {
             return;
         }
@@ -33,7 +36,7 @@ internal static class DiagonalChunkDirtyPatch
         int dx = (lx * 2 - 31) / 31;
         int dy = (ly * 2 - 31) / 31;
         int dz = (lz * 2 - 31) / 31;
-        MarkDiagonalEdges(___worldmap, cx, cy, cz, dx, dy, dz, priority: true);
+        MarkDiagonalEdges(clientMap, cx, cy, cz, dx, dy, dz, priority: true);
     }
 
     internal static void RedrawNeighbouringChunkPostfix(
@@ -41,17 +44,17 @@ internal static class DiagonalChunkDirtyPatch
         BlockPos pos,
         BlockFacing? side)
     {
-        if (!HasActiveDiagonalRules() || ___worldmap == null || pos == null)
+        if (!HasActiveDiagonalRules() || ___worldmap is not ClientWorldMap clientMap || pos == null)
         {
             return;
         }
 
-        int cx = pos.X / 32;
-        int cy = pos.Y / 32;
-        int cz = pos.Z / 32;
-        int lx = pos.X % 32;
-        int ly = pos.Y % 32;
-        int lz = pos.Z % 32;
+        int cx = pos.X >> 5;
+        int cy = pos.Y >> 5;
+        int cz = pos.Z >> 5;
+        int lx = pos.X & 31;
+        int ly = pos.Y & 31;
+        int lz = pos.Z & 31;
 
         if (side != null)
         {
@@ -63,7 +66,7 @@ internal static class DiagonalChunkDirtyPatch
         int dx = (lx * 2 - 31) / 31;
         int dy = (ly * 2 - 31) / 31;
         int dz = (lz * 2 - 31) / 31;
-        MarkDiagonalEdges(___worldmap, cx, cy, cz, dx, dy, dz, priority: true);
+        MarkDiagonalEdges(clientMap, cx, cy, cz, dx, dy, dz, priority: true);
     }
 
     internal static void FastCommitPrefix(
@@ -72,13 +75,15 @@ internal static class DiagonalChunkDirtyPatch
         out bool __state)
     {
         __state = false;
-        if (!HasActiveDiagonalRules() || ___worldmap == null || __instance.StagedBlocks == null || __instance.StagedBlocks.Count == 0)
+        if (!HasActiveDiagonalRules() || ___worldmap is not ClientWorldMap || __instance.StagedBlocks == null || __instance.StagedBlocks.Count == 0)
         {
             return;
         }
 
         List<Vec3i> list = bulkDiagonalScratch ??= new List<Vec3i>(16);
+        HashSet<Vec3i> seen = bulkDiagonalSeen ??= new HashSet<Vec3i>(16);
         list.Clear();
+        seen.Clear();
 
         foreach (var kv in __instance.StagedBlocks)
         {
@@ -91,10 +96,10 @@ internal static class DiagonalChunkDirtyPatch
             int dz = ((key.Z & 31) * 2 - 31) / 31;
             if ((dx != 0 && dy != 0) || (dx != 0 && dz != 0) || (dy != 0 && dz != 0))
             {
-                int cx = key.X / 32;
-                int cy = key.Y / 32;
-                int cz = key.Z / 32;
-                CollectDiagonalCoords(list, cx, cy, cz, dx, dy, dz);
+                int cx = key.X >> 5;
+                int cy = key.Y >> 5;
+                int cz = key.Z >> 5;
+                CollectDiagonalCoords(list, seen, cx, cy, cz, dx, dy, dz);
             }
         }
 
@@ -110,18 +115,22 @@ internal static class DiagonalChunkDirtyPatch
 
         try
         {
-            if (___worldmap != null)
+            if (___worldmap is ClientWorldMap clientMap)
             {
                 for (int i = 0; i < bulkDiagonalScratch.Count; i++)
                 {
                     Vec3i c = bulkDiagonalScratch[i];
-                    ___worldmap.MarkChunkDirty(c.X, c.Y, c.Z, priority: false, sunRelight: false, null, fireDirtyEvent: false, edgeOnly: true);
+                    if (clientMap.IsValidChunkPos(c.X, c.Y, c.Z))
+                    {
+                        clientMap.MarkChunkDirty(c.X, c.Y, c.Z, priority: false, sunRelight: false, null, fireEvent: false, edgeOnly: true);
+                    }
                 }
             }
         }
         finally
         {
             bulkDiagonalScratch.Clear();
+            bulkDiagonalSeen?.Clear();
         }
     }
 
@@ -164,32 +173,47 @@ internal static class DiagonalChunkDirtyPatch
         return mod != null && mod.CurrentSnapshot.HasDiagonalRules;
     }
 
-    private static void MarkDiagonalEdges(WorldMap worldMap, int cx, int cy, int cz, int dx, int dy, int dz, bool priority)
+    private static void MarkDiagonalEdges(ClientWorldMap worldMap, int cx, int cy, int cz, int dx, int dy, int dz, bool priority)
     {
-        if (dx != 0 && dz != 0)
+        if (dx != 0 && dz != 0 && worldMap.IsValidChunkPos(cx + dx, cy, cz + dz))
         {
-            worldMap.MarkChunkDirty(cx + dx, cy, cz + dz, priority: priority, sunRelight: false, null, fireDirtyEvent: true, edgeOnly: true);
+            worldMap.MarkChunkDirty(cx + dx, cy, cz + dz, priority: priority, sunRelight: false, null, fireEvent: true, edgeOnly: true);
         }
-        if (dx != 0 && dy != 0)
+
+        if (dy != 0 && BlockAccessorMovable.ChunkCoordsInSameDimension(cy, cy + dy))
         {
-            worldMap.MarkChunkDirty(cx + dx, cy + dy, cz, priority: priority, sunRelight: false, null, fireDirtyEvent: true, edgeOnly: true);
-        }
-        if (dy != 0 && dz != 0)
-        {
-            worldMap.MarkChunkDirty(cx, cy + dy, cz + dz, priority: priority, sunRelight: false, null, fireDirtyEvent: true, edgeOnly: true);
-        }
-        if (dx != 0 && dy != 0 && dz != 0)
-        {
-            worldMap.MarkChunkDirty(cx + dx, cy + dy, cz + dz, priority: priority, sunRelight: false, null, fireDirtyEvent: true, edgeOnly: true);
+            if (dx != 0 && worldMap.IsValidChunkPos(cx + dx, cy + dy, cz))
+            {
+                worldMap.MarkChunkDirty(cx + dx, cy + dy, cz, priority: priority, sunRelight: false, null, fireEvent: true, edgeOnly: true);
+            }
+            if (dz != 0 && worldMap.IsValidChunkPos(cx, cy + dy, cz + dz))
+            {
+                worldMap.MarkChunkDirty(cx, cy + dy, cz + dz, priority: priority, sunRelight: false, null, fireEvent: true, edgeOnly: true);
+            }
+            if (dx != 0 && dz != 0 && worldMap.IsValidChunkPos(cx + dx, cy + dy, cz + dz))
+            {
+                worldMap.MarkChunkDirty(cx + dx, cy + dy, cz + dz, priority: priority, sunRelight: false, null, fireEvent: true, edgeOnly: true);
+            }
         }
     }
 
-    private static void CollectDiagonalCoords(List<Vec3i> list, int cx, int cy, int cz, int dx, int dy, int dz)
+    private static void CollectDiagonalCoords(List<Vec3i> list, HashSet<Vec3i> seen, int cx, int cy, int cz, int dx, int dy, int dz)
     {
-        if (dx != 0 && dz != 0) list.Add(new Vec3i(cx + dx, cy, cz + dz));
-        if (dx != 0 && dy != 0) list.Add(new Vec3i(cx + dx, cy + dy, cz));
-        if (dy != 0 && dz != 0) list.Add(new Vec3i(cx, cy + dy, cz + dz));
-        if (dx != 0 && dy != 0 && dz != 0) list.Add(new Vec3i(cx + dx, cy + dy, cz + dz));
+        if (dx != 0 && dz != 0) AddUnique(list, seen, new Vec3i(cx + dx, cy, cz + dz));
+        if (dy != 0 && BlockAccessorMovable.ChunkCoordsInSameDimension(cy, cy + dy))
+        {
+            if (dx != 0) AddUnique(list, seen, new Vec3i(cx + dx, cy + dy, cz));
+            if (dz != 0) AddUnique(list, seen, new Vec3i(cx, cy + dy, cz + dz));
+            if (dx != 0 && dz != 0) AddUnique(list, seen, new Vec3i(cx + dx, cy + dy, cz + dz));
+        }
+    }
+
+    private static void AddUnique(List<Vec3i> list, HashSet<Vec3i> seen, Vec3i coord)
+    {
+        if (seen.Add(coord))
+        {
+            list.Add(coord);
+        }
     }
 
     private static void MarkIfValid(ClientWorldMap map, int cx, int cy, int cz)

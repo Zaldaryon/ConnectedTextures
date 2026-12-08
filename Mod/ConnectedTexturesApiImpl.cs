@@ -13,7 +13,7 @@ internal sealed class ConnectedTexturesApiImpl : IConnectedTexturesAPI
     private readonly object syncLock = new();
     private readonly List<ConnectedTextureRuleSpec> registeredRules = new();
     private readonly Dictionary<string, IConnectedTexturePredicate> predicates = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, System.Func<Block, bool>> groupMatchers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<System.Func<Block, bool>>> groupMatchers = new(StringComparer.OrdinalIgnoreCase);
 
     internal ConnectedTexturesApiImpl(ConnectedTexturesModSystem modSystem)
     {
@@ -45,14 +45,12 @@ internal sealed class ConnectedTexturesApiImpl : IConnectedTexturesAPI
         if (matcher == null) throw new ArgumentNullException(nameof(matcher));
         lock (syncLock)
         {
-            if (groupMatchers.TryGetValue(groupId, out var existing))
+            if (!groupMatchers.TryGetValue(groupId, out var list))
             {
-                groupMatchers[groupId] = block => existing(block) || matcher(block);
+                list = new List<System.Func<Block, bool>>(1);
+                groupMatchers[groupId] = list;
             }
-            else
-            {
-                groupMatchers[groupId] = matcher;
-            }
+            list.Add(matcher);
         }
     }
 
@@ -128,7 +126,21 @@ internal sealed class ConnectedTexturesApiImpl : IConnectedTexturesAPI
         {
             rulesOut = new List<ConnectedTextureRuleSpec>(registeredRules);
             predicatesOut = new Dictionary<string, IConnectedTexturePredicate>(predicates, StringComparer.OrdinalIgnoreCase);
-            groupsOut = new Dictionary<string, System.Func<Block, bool>>(groupMatchers, StringComparer.OrdinalIgnoreCase);
+            groupsOut = new Dictionary<string, System.Func<Block, bool>>(groupMatchers.Count, StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in groupMatchers)
+            {
+                var snapshotList = kv.Value.ToArray();
+                groupsOut[kv.Key] = snapshotList.Length == 1
+                    ? snapshotList[0]
+                    : block =>
+                    {
+                        for (int i = 0; i < snapshotList.Length; i++)
+                        {
+                            if (snapshotList[i](block)) return true;
+                        }
+                        return false;
+                    };
+            }
         }
     }
 

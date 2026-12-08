@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Správa a kontrola pravidel ConnectedTextures",
+  "cmd-reload-desc": "Znovu načíst pravidla propojených textur a přestavět dlaždice atlasu",
+  "cmd-inspect-desc": "Zkontrolovat stav propojené textury zaměřeného bloku",
+  "cmd-stats-desc": "Zobrazit zkompilované statistiky propojených textur",
+  "cmd-reloading": "[ConnectedTextures] Znovu načítám pravidla a textury...",
+  "cmd-reloaded": "[ConnectedTextures] Znovu načteno {0} pravidel pro {1} bloků ({2} vygenerovaných dlaždic, {3} deduplikováno) za {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Bloky: {0} | Pravidla: {1} | Dlaždice: {2} | Deduplikováno: {3} | Poslední sestavení: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Podívejte se na blok pro kontrolu jeho propojené textury.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} nemá žádná aktivní pravidla propojených textur.",
+  "cmd-inspect-header": "[ConnectedTextures] Blok {0} (strana: {1}, pravidel: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, dlaždice={3}, subId={4}"
 }

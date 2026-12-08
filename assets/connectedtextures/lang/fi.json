@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "Hallitse ja tutki ConnectedTextures-sääntöjä",
+  "cmd-reload-desc": "Lataa yhdistettyjen tekstuurien säännöt uudelleen ja rakenna atlas-ruudut",
+  "cmd-inspect-desc": "Tutki kohdistetun lohkon yhdistetyn tekstuurin tilaa",
+  "cmd-stats-desc": "Näytä käännetyt yhdistettyjen tekstuurien tilastot",
+  "cmd-reloading": "[ConnectedTextures] Ladataan sääntöjä ja tekstuureja uudelleen...",
+  "cmd-reloaded": "[ConnectedTextures] Ladattiin {0} sääntöä {1} lohkolle ({2} muodostettua ruutua, {3} deduplikointia) ajassa {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Lohkot: {0} | Säännöt: {1} | Ruudut: {2} | Deduplikoidut: {3} | Viimeisin muodostus: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Katso lohkoa tutkiaksesi sen yhdistetyn tekstuurin tilaa.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Lohkolla {0} ei ole aktiivisia yhdistetyn tekstuurin sääntöjä.",
+  "cmd-inspect-header": "[ConnectedTextures] Lohko {0} (sivu: {1}, säännöt: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   tila={0}, paikka={1}, maski=0x{2:X2}, ruutu={3}, subId={4}"
 }

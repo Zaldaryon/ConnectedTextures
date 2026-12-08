@@ -1,14 +1,13 @@
 {
-  "cmd-desc": "Manage and inspect ConnectedTextures rules",
-  "cmd-reload-desc": "Reload connected texture rules and rebuild atlas tiles",
-  "cmd-inspect-desc": "Inspect connected texture state for the targeted block",
-  "cmd-stats-desc": "Display compiled connected texture statistics",
-  "cmd-reloading": "[ConnectedTextures] Reloading rules and textures...",
-  "cmd-reloaded": "[ConnectedTextures] Reloaded {0} rules across {1} blocks ({2} baked tiles, {3} deduplicated) in {4} ms.",
-  "cmd-stats": "[ConnectedTextures] Blocks: {0} | Rules: {1} | Baked tiles: {2} | Deduplicated: {3} | Last bake: {4} ms",
-  "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
-  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
-  "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
-  "cmd-not-ready": "[ConnectedTextures] Connected textures snapshot is not initialized yet."
+  "cmd-desc": "管理和检查 ConnectedTextures 规则",
+  "cmd-reload-desc": "重新加载连接纹理规则并重建图集贴图块",
+  "cmd-inspect-desc": "检查所指向方块的连接纹理状态",
+  "cmd-stats-desc": "显示已编译的连接纹理统计信息",
+  "cmd-reloading": "[ConnectedTextures] 正在重新加载规则和纹理...",
+  "cmd-reloaded": "[ConnectedTextures] 已在 {1} 个方块上重新加载 {0} 条规则（生成 {2} 个图块，去重 {3} 个），耗时 {4} ms。",
+  "cmd-stats": "[ConnectedTextures] 方块：{0} | 规则：{1} | 生成图块：{2} | 去重：{3} | 上次烘焙：{4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] 请看向一个方块以检查其连接纹理状态。",
+  "cmd-inspect-no-rules": "[ConnectedTextures] 方块 {0} 没有生效的连接纹理规则。",
+  "cmd-inspect-header": "[ConnectedTextures] 方块 {0}（面：{1}，规则数：{2}）",
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
 }

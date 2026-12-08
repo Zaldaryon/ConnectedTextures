@@ -150,9 +150,9 @@ internal static class CompactTileStitcher
             return false;
         }
 
-        if (overlayTiles == null || (overlayTiles.Length != 4 && overlayTiles.Length != 17))
+        if (overlayTiles == null || overlayTiles.Length != 4)
         {
-            error = $"Overlay mode requires 4 (2x2) or 17 overlay tiles (got {overlayTiles?.Length ?? 0}).";
+            error = $"Overlay mode requires 4 (2x2) overlay tiles (got {overlayTiles?.Length ?? 0}).";
             return false;
         }
 
@@ -171,9 +171,7 @@ internal static class CompactTileStitcher
             return false;
         }
 
-        RawBitmap[] overlay4 = overlayTiles.Length == 4
-            ? overlayTiles
-            : ConvertOverlay17To4(overlayTiles, w, h);
+        RawBitmap[] overlay4 = overlayTiles;
 
         var unique = new List<RawBitmap>(47);
         var hashMap = new Dictionary<ulong, List<int>>(47);
@@ -218,21 +216,6 @@ internal static class CompactTileStitcher
             }
         }
         return new RawBitmap(targetW, targetH, dst);
-    }
-
-    private static RawBitmap[] ConvertOverlay17To4(RawBitmap[] tiles17, int w, int h)
-    {
-        // Standard OptiFine 17-tile overlay layout:
-        //   0=full-isolated/edges, 1..16 cover cardinal edges & diagonal corners.
-        // Extract the 4 canonical border pieces (isolated=0, horizontal=3, vertical=12, innerCorners=16)
-        // or fallback safely within bounds.
-        return new[]
-        {
-            tiles17[0],
-            tiles17[3],
-            tiles17[12],
-            tiles17[16]
-        };
     }
 
     private static RawBitmap ComposeBorderTile(

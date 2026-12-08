@@ -85,7 +85,143 @@ internal static class FaceTangentTable
             else rot = 3;
         }
 
-        return worldFace == BlockFacing.DOWN.Index ? ((4 - rot) & 3) : rot;
+        return worldFace == BlockFacing.UP.Index ? ((4 - rot) & 3) : rot;
+    }
+
+    /// <summary>
+    /// Computes exact world-space UV tangents (dPos/dU = Texture East, -dPos/dV = Texture North)
+    /// directly from a JSON quad's vertex positions and UV coordinates (transformed by tfMatrix if present),
+    /// matching them against FaceTangentTable to obtain the exact uvRotationSteps for all 6 faces regardless
+    /// of ShapeTesselator UV flips, per-face rotation, element rotation, BakedAlternates, or tfMatrix.
+    /// Zero heap allocations.
+    /// </summary>
+    internal static bool TryMatchUvRotationFromQuad(
+        int worldFace,
+        float[]? xyz,
+        float[]? uv,
+        int faceIndex,
+        int verticesPerFace,
+        float[]? tfMatrix,
+        out int uvRotationSteps)
+    {
+        uvRotationSteps = 0;
+        if ((uint)worldFace >= 6 || xyz == null || uv == null || verticesPerFace < 3)
+        {
+            return false;
+        }
+
+        int vStart = faceIndex * verticesPerFace;
+        int xyzBase = vStart * 3;
+        int uvBase = vStart * 2;
+        if (xyzBase + verticesPerFace * 3 > xyz.Length || uvBase + verticesPerFace * 2 > uv.Length)
+        {
+            return false;
+        }
+
+        float x0 = xyz[xyzBase];
+        float y0 = xyz[xyzBase + 1];
+        float z0 = xyz[xyzBase + 2];
+        float u0 = uv[uvBase];
+        float v0 = uv[uvBase + 1];
+
+        float x1 = xyz[xyzBase + 3];
+        float y1 = xyz[xyzBase + 4];
+        float z1 = xyz[xyzBase + 5];
+        float u1 = uv[uvBase + 2];
+        float v1 = uv[uvBase + 3];
+
+        float x2 = xyz[xyzBase + 6];
+        float y2 = xyz[xyzBase + 7];
+        float z2 = xyz[xyzBase + 8];
+        float u2 = uv[uvBase + 4];
+        float v2 = uv[uvBase + 5];
+
+        float du1 = u1 - u0;
+        float dv1 = v1 - v0;
+        float du2 = u2 - u0;
+        float dv2 = v2 - v0;
+        float det = du1 * dv2 - du2 * dv1;
+
+        if (System.Math.Abs(det) < 1e-12f && verticesPerFace >= 4)
+        {
+            x2 = xyz[xyzBase + 9];
+            y2 = xyz[xyzBase + 10];
+            z2 = xyz[xyzBase + 11];
+            u2 = uv[uvBase + 6];
+            v2 = uv[uvBase + 7];
+            du2 = u2 - u0;
+            dv2 = v2 - v0;
+            det = du1 * dv2 - du2 * dv1;
+        }
+
+        if (System.Math.Abs(det) < 1e-12f)
+        {
+            return false;
+        }
+
+        float dp1x = x1 - x0;
+        float dp1y = y1 - y0;
+        float dp1z = z1 - z0;
+        float dp2x = x2 - x0;
+        float dp2y = y2 - y0;
+        float dp2z = z2 - z0;
+
+        float invDet = 1f / det;
+        // Texture East (+dPos/dU)
+        float ex = (dp1x * dv2 - dp2x * dv1) * invDet;
+        float ey = (dp1y * dv2 - dp2y * dv1) * invDet;
+        float ez = (dp1z * dv2 - dp2z * dv1) * invDet;
+
+        // Texture North (-dPos/dV, because v increases downward from y1 to y2)
+        float nx = -(dp2x * du1 - dp1x * du2) * invDet;
+        float ny = -(dp2y * du1 - dp1y * du2) * invDet;
+        float nz = -(dp2z * du1 - dp1z * du2) * invDet;
+
+        if (tfMatrix != null && tfMatrix.Length >= 11)
+        {
+            float tex = tfMatrix[0] * ex + tfMatrix[4] * ey + tfMatrix[8] * ez;
+            float tey = tfMatrix[1] * ex + tfMatrix[5] * ey + tfMatrix[9] * ez;
+            float tez = tfMatrix[2] * ex + tfMatrix[6] * ey + tfMatrix[10] * ez;
+            ex = tex; ey = tey; ez = tez;
+
+            float tnx = tfMatrix[0] * nx + tfMatrix[4] * ny + tfMatrix[8] * nz;
+            float tny = tfMatrix[1] * nx + tfMatrix[5] * ny + tfMatrix[9] * nz;
+            float tnz = tfMatrix[2] * nx + tfMatrix[6] * ny + tfMatrix[10] * nz;
+            nx = tnx; ny = tny; nz = tnz;
+        }
+
+        // Normalize for dot-product comparison
+        float nLen = MathF.Sqrt(nx * nx + ny * ny + nz * nz);
+        float eLen = MathF.Sqrt(ex * ex + ey * ey + ez * ez);
+        if (nLen < 1e-6f || eLen < 1e-6f)
+        {
+            return false;
+        }
+        nx /= nLen; ny /= nLen; nz /= nLen;
+        ex /= eLen; ey /= eLen; ez /= eLen;
+
+        int bestRot = 0;
+        float bestScore = float.NegativeInfinity;
+        var deltasForFace = NeighborDeltas[worldFace];
+        for (int rot = 0; rot < 4; rot++)
+        {
+            var dn = deltasForFace[rot][0];
+            var de = deltasForFace[rot][1];
+            float score = (nx * dn.x + ny * dn.y + nz * dn.z) + (ex * de.x + ey * de.y + ez * de.z);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestRot = rot;
+            }
+        }
+
+        if (bestScore < 1.0f)
+        {
+            return false;
+        }
+
+        uvRotationSteps = bestRot;
+        return true;
     }
 
     internal static EnumAxis InferPillarAxis(string? axisSpec, string? blockCode, IDictionary<string, string>? variant)

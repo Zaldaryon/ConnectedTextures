@@ -130,8 +130,11 @@ internal static class RuleCompiler
             }
         }
 
-        // 3. Resolve winning rule per (blockId, textureSlot, faceIndex 0..5)
+        // 3. Resolve winning rule per (blockId, concreteTextureSlot, faceIndex 0..5).
+        // Wildcard slots ("*" or "all") expand across the block's actual texture slot keys so that
+        // higher-priority slot-specific rules or "disable": true overrides cleanly suppress wildcard rules.
         var winnersByBlockSlotFace = new Dictionary<(int blockId, string slot), ConnectedTextureRuleSpec?[]>();
+        var slotKeysScratch = new List<string>(8);
 
         foreach (var (rule, _) in indexed)
         {
@@ -154,18 +157,22 @@ internal static class RuleCompiler
                     ? FaceTangentTable.GetPillarSideFaceMask(axis)
                     : (rule.FaceMask == 0 ? RuleJsonParser.AllFacesMask : rule.FaceMask);
 
-                var key = (block.BlockId, rule.TextureSlot);
-                if (!winnersByBlockSlotFace.TryGetValue(key, out var faceWinners))
+                ResolveTargetSlotKeys(block, rule.TextureSlot, slotKeysScratch);
+                for (int s = 0; s < slotKeysScratch.Count; s++)
                 {
-                    faceWinners = new ConnectedTextureRuleSpec?[6];
-                    winnersByBlockSlotFace[key] = faceWinners;
-                }
-
-                for (int f = 0; f < 6; f++)
-                {
-                    if ((faceMask & (1 << f)) != 0)
+                    var key = (block.BlockId, slotKeysScratch[s]);
+                    if (!winnersByBlockSlotFace.TryGetValue(key, out var faceWinners))
                     {
-                        faceWinners[f] = rule.Disable ? null : rule;
+                        faceWinners = new ConnectedTextureRuleSpec?[6];
+                        winnersByBlockSlotFace[key] = faceWinners;
+                    }
+
+                    for (int f = 0; f < 6; f++)
+                    {
+                        if ((faceMask & (1 << f)) != 0)
+                        {
+                            faceWinners[f] = rule.Disable ? null : rule;
+                        }
                     }
                 }
             }
@@ -237,7 +244,12 @@ internal static class RuleCompiler
                         logWarning,
                         out var ovKind,
                         out overlaySourceBits,
-                        out _);
+                        out var ovCustomPred);
+
+                    if (ovCustomPred != null)
+                    {
+                        logWarning($"[ConnectedTextures] Rule '{expanded.Source}': custom predicate is not supported in overlaySource; use match/group/tag/attribute/sameBaseCode/sameMaterial.");
+                    }
 
                     if (overlaySourceBits == null)
                     {
@@ -451,6 +463,48 @@ internal static class RuleCompiler
         }
     }
 
+    private static void ResolveTargetSlotKeys(Block block, string requestedSlot, List<string> output)
+    {
+        output.Clear();
+        bool isWildcard = string.IsNullOrWhiteSpace(requestedSlot)
+            || requestedSlot == "*"
+            || requestedSlot.Equals("all", StringComparison.OrdinalIgnoreCase);
+
+        if (block.Textures != null && block.Textures.Count > 0)
+        {
+            if (isWildcard)
+            {
+                foreach (var kv in block.Textures)
+                {
+                    if (kv.Value != null)
+                    {
+                        output.Add(kv.Key);
+                    }
+                }
+                return;
+            }
+
+            if (block.Textures.ContainsKey(requestedSlot))
+            {
+                output.Add(requestedSlot);
+                return;
+            }
+
+            foreach (var kv in block.Textures)
+            {
+                if (kv.Key.Equals(requestedSlot, StringComparison.OrdinalIgnoreCase))
+                {
+                    output.Add(kv.Key);
+                    return;
+                }
+            }
+            return;
+        }
+
+        // Fallback when block.Textures is not populated (e.g. lightweight unit tests)
+        output.Add(isWildcard ? "*" : requestedSlot);
+    }
+
     private static BlockIdBitset MaterializeSimplePredicateBitset(ConnectMatchKind kind, Block self, IList<Block> blocks, int blockCapacity)
     {
         var bits = new BlockIdBitset(blockCapacity);
@@ -464,6 +518,19 @@ internal static class RuleCompiler
             {
                 Block? b = blocks[i];
                 if (b != null && b.BlockMaterial == self.BlockMaterial)
+                {
+                    bits.Set(b.BlockId);
+                }
+            }
+        }
+        else if (kind == ConnectMatchKind.SameBaseCode && self.Code != null)
+        {
+            string domain = self.Code.Domain;
+            string firstPart = self.FirstCodePart();
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                Block? b = blocks[i];
+                if (b?.Code != null && b.Code.Domain == domain && b.FirstCodePart() == firstPart)
                 {
                     bits.Set(b.BlockId);
                 }

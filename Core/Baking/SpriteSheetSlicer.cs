@@ -21,7 +21,7 @@ internal static class SpriteSheetSlicer
         tiles = null;
         error = null;
 
-        if (sheet == null || sheet.Width <= 0 || sheet.Height <= 0 || sheet.Pixels.Length < sheet.Width * sheet.Height)
+        if (sheet == null || sheet.Width <= 0 || sheet.Height <= 0 || (long)sheet.Pixels.Length < (long)sheet.Width * sheet.Height)
         {
             error = "Invalid or empty spritesheet bitmap.";
             return false;
@@ -100,7 +100,7 @@ internal static class SpriteSheetSlicer
         for (int i = 0; i < rawTiles.Length; i++)
         {
             RawBitmap t = rawTiles[i];
-            if (t == null || t.Width != tileW || t.Height != tileH || t.Pixels.Length < tileW * tileH)
+            if (t == null || t.Width != tileW || t.Height != tileH || (long)t.Pixels.Length < (long)tileW * tileH)
             {
                 error = $"Tile #{i} dimensions ({t?.Width}x{t?.Height}) do not match first tile ({tileW}x{tileH}).";
                 return false;
@@ -166,8 +166,6 @@ internal static class SpriteSheetSlicer
                 return true;
 
             case ConnectedTextureMode.Overlay:
-                if (sheet.Width == sheet.Height) { cols = 2; rows = 2; expectedCount = 4; return true; }
-                if (sheet.Width == sheet.Height * 17) { cols = 17; rows = 1; expectedCount = 17; return true; }
                 cols = 2; rows = 2; expectedCount = 4;
                 return true;
 
