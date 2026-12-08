@@ -1,0 +1,14 @@
+{
+  "cmd-desc": "ConnectedTextures-Regeln verwalten und prüfen",
+  "cmd-reload-desc": "Regeln für verbundene Texturen neu laden und Atlas neu erstellen",
+  "cmd-inspect-desc": "Zustand der verbundenen Textur des anvisierten Blocks prüfen",
+  "cmd-stats-desc": "Statistiken kompilierter verbundener Texturen anzeigen",
+  "cmd-reloading": "[ConnectedTextures] Regeln und Texturen werden neu geladen...",
+  "cmd-reloaded": "[ConnectedTextures] {0} Regeln für {1} Blöcke neu geladen ({2} Kacheln, {3} dedupliziert) in {4} ms.",
+  "cmd-stats": "[ConnectedTextures] Blöcke: {0} | Regeln: {1} | Kacheln: {2} | Dedupliziert: {3} | Letzter Bake: {4} ms",
+  "cmd-inspect-none": "[ConnectedTextures] Schaue auf einen Block, um seinen Zustand zu prüfen.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} hat keine aktiven Regeln für verbundene Texturen.",
+  "cmd-inspect-header": "[ConnectedTextures] Block {0} (Seite: {1}, Regeln: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-not-ready": "[ConnectedTextures] Der Connected-Textures-Snapshot ist noch nicht initialisiert."
+}

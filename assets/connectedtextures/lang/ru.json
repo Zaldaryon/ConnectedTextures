@@ -1,0 +1,14 @@
+{
+  "cmd-desc": "Управление и проверка правил ConnectedTextures",
+  "cmd-reload-desc": "Перезагрузить правила связанных текстур и пересобрать атлас",
+  "cmd-inspect-desc": "Проверить состояние связанной текстуры выбранного блока",
+  "cmd-stats-desc": "Показать статистику скомпилированных связанных текстур",
+  "cmd-reloading": "[ConnectedTextures] Перезагрузка правил и текстур...",
+  "cmd-reloaded": "[ConnectedTextures] Перезагружено правил: {0}, блоков: {1} (тайлов: {2}, дедуплицировано: {3}) за {4} мс.",
+  "cmd-stats": "[ConnectedTextures] Блоки: {0} | Правила: {1} | Тайлы: {2} | Дедуплицировано: {3} | Время: {4} мс",
+  "cmd-inspect-none": "[ConnectedTextures] Наведите прицел на блок для проверки.",
+  "cmd-inspect-no-rules": "[ConnectedTextures] У блока {0} нет активных правил связанных текстур.",
+  "cmd-inspect-header": "[ConnectedTextures] Блок {0} (грань: {1}, правил: {2})",
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-not-ready": "[ConnectedTextures] Снимок связанных текстур ещё не инициализирован."
+}

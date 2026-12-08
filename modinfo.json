@@ -1,0 +1,16 @@
+{
+  "type": "code",
+  "side": "client",
+  "requiredOnClient": false,
+  "requiredOnServer": false,
+  "modid": "connectedtextures",
+  "name": "ConnectedTextures",
+  "authors": [
+    "Zaldaryon"
+  ],
+  "description": "Connected textures library and engine for Vintage Story",
+  "version": "0.1.0",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ConnectedTextures</AssemblyName>
+    <RootNamespace>ConnectedTextures</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <TieredCompilation>true</TieredCompilation>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConnectedTextures.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VintagestoryLib">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(VINTAGE_STORY)/Lib/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="modicon.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="assets\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <Target Name="Package" AfterTargets="Build">
+    <PropertyGroup>
+      <ModName>ConnectedTextures</ModName>
+      <DllPath>$(OutputPath)ConnectedTextures.dll</DllPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ModAssets Include="assets\**\*" />
+    </ItemGroup>
+
+    <RemoveDir Directories="bin\temp" />
+    <MakeDir Directories="bin\temp" />
+    <Copy SourceFiles="$(DllPath)" DestinationFolder="bin\temp\" />
+    <Copy SourceFiles="modinfo.json" DestinationFolder="bin\temp\" />
+    <Copy SourceFiles="modicon.png" DestinationFolder="bin\temp\" />
+    <Copy SourceFiles="@(ModAssets)" DestinationFiles="@(ModAssets->'bin\temp\%(Identity)')" />
+
+    <ZipDirectory SourceDirectory="bin\temp\" DestinationFile="bin\$(ModName).zip" Overwrite="true" />
+    <RemoveDir Directories="bin\temp" />
+  </Target>
+</Project>
