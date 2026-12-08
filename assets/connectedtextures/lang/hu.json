@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Nézz egy blokkra a kapcsolódó textúra állapotának vizsgálatához.",
   "cmd-inspect-no-rules": "[ConnectedTextures] A(z) {0} blokknak nincsenek aktív kapcsolódó textúraszabályai.",
   "cmd-inspect-header": "[ConnectedTextures] Blokk {0} (oldal: {1}, szabályok: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mód={0}, hely={1}, maszk=0x{2:X2}, csempe={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mód={0}, hely={1}, maszk=0x{2:X2}, csempe={3}, subId={4}",
+  "cmd-config-desc": "A ConnectedTextures jelenlegi kliensbeállításainak megjelenítése",
+  "cmd-toggle-desc": "A ConnectedTextures vagy egy beépített vanilla csomagopció kapcsolása és újraépítése",
+  "cmd-config-status": "[ConnectedTextures] Aktív: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} = {1} beállítva ({2} szabály {3} blokkon, {4} csempe).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Ismeretlen opció. Érvényes opciók: {0}",
+  "cmd-disabled": "[ConnectedTextures] A ConnectedTextures jelenleg ki van kapcsolva. Újraaktiváláshoz futtasd: .ctm toggle all."
 }

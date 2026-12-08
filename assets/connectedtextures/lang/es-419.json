@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Apunta a un bloque para inspeccionar su estado de textura conectada.",
   "cmd-inspect-no-rules": "[ConnectedTextures] El bloque {0} no tiene reglas activas de textura conectada.",
   "cmd-inspect-header": "[ConnectedTextures] Bloque {0} (cara: {1}, reglas: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, ranura={1}, máscara=0x{2:X2}, tile={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, ranura={1}, máscara=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-config-desc": "Mostrar la configuración actual de cliente de ConnectedTextures",
+  "cmd-toggle-desc": "Alternar ConnectedTextures o una opción del paquete vanilla y reconstruir",
+  "cmd-config-status": "[ConnectedTextures] Activo: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} cambiado a {1} ({2} reglas en {3} bloques, {4} tiles generados).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Opción desconocida. Opciones válidas: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures está desactivado. Ejecuta .ctm toggle all para reactivarlo."
 }

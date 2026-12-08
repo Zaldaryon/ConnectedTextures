@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Rigardu blokon por inspekti ĝian konektitan teksturon.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Bloko {0} ne havas aktivajn regulojn de konektitaj teksturoj.",
   "cmd-inspect-header": "[ConnectedTextures] Bloko {0} (flanko: {1}, reguloj: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   reĝimo={0}, fendo={1}, masko=0x{2:X2}, kahelo={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   reĝimo={0}, fendo={1}, masko=0x{2:X2}, kahelo={3}, subId={4}",
+  "cmd-config-desc": "Montri aktualan klientan agordon de ConnectedTextures",
+  "cmd-toggle-desc": "Ŝalti aŭ malŝalti ConnectedTextures aŭ opcion de la enkonstruita pako kaj rekonstrui",
+  "cmd-config-status": "[ConnectedTextures] Ebligita: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Agordis {0} = {1} ({2} reguloj tra {3} blokoj, {4} kaheloj).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Nekonata opcio. Validaj opcioj: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures estas malŝaltita. Rulu .ctm toggle all por ree ŝalti."
 }

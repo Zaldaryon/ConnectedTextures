@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] 請看向一個方塊以檢查其連接紋理狀態。",
   "cmd-inspect-no-rules": "[ConnectedTextures] 方塊 {0} 沒有啟用的連接紋理規則。",
   "cmd-inspect-header": "[ConnectedTextures] 方塊 {0}（面：{1}，規則數：{2}）",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-config-desc": "顯示目前 ConnectedTextures 用戶端設定",
+  "cmd-toggle-desc": "切換 ConnectedTextures 或內建原版材質包選項並重新建置",
+  "cmd-config-status": "[ConnectedTextures] 啟用：{0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] 已將 {0} 設為 {1}（{3} 個方塊共 {2} 條規則，產生 {4} 個圖塊）。",
+  "cmd-toggle-unknown": "[ConnectedTextures] 未知選項。可用選項：{0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures 目前已停用。執行 .ctm toggle all 可重新啟用。"
 }

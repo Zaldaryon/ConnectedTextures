@@ -21,6 +21,7 @@ public class ConnectedTexturesModSystem : ModSystem
     private Harmony? harmony;
     private ConnectedTexturesApiImpl? apiImpl;
     private AtlasBaker? atlasBaker;
+    private ConnectedTexturesConfig config = new();
     private ConnectedTextureSnapshot snapshot = ConnectedTextureSnapshot.Empty;
 
     internal static ConnectedTexturesModSystem? ActiveInstance => Volatile.Read(ref activeInstance);
@@ -28,6 +29,8 @@ public class ConnectedTexturesModSystem : ModSystem
     public IConnectedTexturesAPI Api => apiImpl ?? throw new InvalidOperationException("ConnectedTexturesModSystem is not initialized on client.");
 
     internal ConnectedTextureSnapshot CurrentSnapshot => Volatile.Read(ref snapshot);
+
+    internal ConnectedTexturesConfig CurrentConfig => config;
 
     public override bool ShouldLoad(EnumAppSide forSide)
     {
@@ -42,6 +45,7 @@ public class ConnectedTexturesModSystem : ModSystem
         }
 
         capi = clientApi;
+        config = ConnectedTexturesConfig.LoadOrCreate(clientApi);
         apiImpl = new ConnectedTexturesApiImpl(this);
         atlasBaker = new AtlasBaker(clientApi, apiImpl);
         Volatile.Write(ref snapshot, ConnectedTextureSnapshot.Empty);
@@ -69,15 +73,20 @@ public class ConnectedTexturesModSystem : ModSystem
             return;
         }
 
-        ConnectedTextureSnapshot built = atlasBaker.BakeDuringAtlasPopulation(atlasManager);
+        ConnectedTextureSnapshot built = atlasBaker.BakeDuringAtlasPopulation(atlasManager, config);
         Volatile.Write(ref snapshot, built);
     }
 
-    internal ConnectedTextureSnapshot RebuildRuntime()
+    internal ConnectedTextureSnapshot RebuildRuntime(bool reloadConfigFromDisk = false)
     {
         if (capi == null || atlasBaker == null)
         {
             return ConnectedTextureSnapshot.Empty;
+        }
+
+        if (reloadConfigFromDisk)
+        {
+            config = ConnectedTexturesConfig.LoadOrCreate(capi);
         }
 
         if (capi.World is not ClientMain game || game.BlockAtlasManager == null)
@@ -85,7 +94,7 @@ public class ConnectedTexturesModSystem : ModSystem
             return CurrentSnapshot;
         }
 
-        ConnectedTextureSnapshot built = atlasBaker.BakeRuntime(game.BlockAtlasManager);
+        ConnectedTextureSnapshot built = atlasBaker.BakeRuntime(game.BlockAtlasManager, config);
         Volatile.Write(ref snapshot, built);
 
         // Refresh all inventory/handbook meshes to completion (vanilla pauses every 60ms)
@@ -114,6 +123,23 @@ public class ConnectedTexturesModSystem : ModSystem
 
         RefreshLoadedChunks(game);
         return built;
+    }
+
+    internal bool TryToggleConfigOption(string? optionName, out string normalizedKey, out bool newValue, out ConnectedTextureSnapshot rebuiltSnapshot)
+    {
+        rebuiltSnapshot = CurrentSnapshot;
+        if (!config.TryToggleOption(optionName, out normalizedKey, out newValue))
+        {
+            return false;
+        }
+
+        if (capi != null)
+        {
+            ConnectedTexturesConfig.SaveSafe(capi, config);
+        }
+
+        rebuiltSnapshot = RebuildRuntime(reloadConfigFromDisk: false);
+        return true;
     }
 
     internal void RequestRebuildOnMainThread()

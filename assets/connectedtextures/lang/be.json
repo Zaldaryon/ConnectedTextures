@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Паглядзіце на блок, каб праверыць яго злучаную тэкстуру.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Блок {0} не мае актыўных правілаў злучаных тэкстур.",
   "cmd-inspect-header": "[ConnectedTextures] Блок {0} (грань: {1}, правілаў: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   рэжым={0}, слот={1}, маска=0x{2:X2}, тайл={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   рэжым={0}, слот={1}, маска=0x{2:X2}, тайл={3}, subId={4}",
+  "cmd-config-desc": "Паказаць бягучую кліенцкую канфігурацыю ConnectedTextures",
+  "cmd-toggle-desc": "Пераключыць ConnectedTextures або опцыю ўбудаванага ванільнага набору і перабудаваць",
+  "cmd-config-status": "[ConnectedTextures] Уключана: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Зададзена {0} = {1} ({2} правілаў для {3} блокаў, {4} тайлаў).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Невядомая опцыя. Дапушчальныя опцыі: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures адключаны. Выканайце .ctm toggle all для ўключэння."
 }

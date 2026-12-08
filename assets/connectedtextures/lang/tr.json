@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Bağlantılı doku durumunu incelemek için bir bloğa bakın.",
   "cmd-inspect-no-rules": "[ConnectedTextures] {0} bloğunda etkin bağlantılı doku kuralı yok.",
   "cmd-inspect-header": "[ConnectedTextures] Blok {0} (yüzey: {1}, kurallar: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mod={0}, yuva={1}, maske=0x{2:X2}, karo={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mod={0}, yuva={1}, maske=0x{2:X2}, karo={3}, subId={4}",
+  "cmd-config-desc": "Mevcut ConnectedTextures istemci yapılandırmasını göster",
+  "cmd-toggle-desc": "ConnectedTextures veya yerleşik vanilla paket seçeneğini değiştirip yeniden derle",
+  "cmd-config-status": "[ConnectedTextures] Etkin: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} = {1} olarak ayarlandı ({3} blok için {2} kural, {4} karo).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Bilinmeyen seçenek. Geçerli seçenekler: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures şu anda devre dışı. Yeniden etkinleştirmek için .ctm toggle all çalıştırın."
 }

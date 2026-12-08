@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Spójrz na blok, aby sprawdzić stan jego połączonej tekstury.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} nie ma aktywnych reguł połączonych tekstur.",
   "cmd-inspect-header": "[ConnectedTextures] Blok {0} (ściana: {1}, reguły: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   tryb={0}, slot={1}, maska=0x{2:X2}, kafelek={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   tryb={0}, slot={1}, maska=0x{2:X2}, kafelek={3}, subId={4}",
+  "cmd-config-desc": "Pokaż bieżącą konfigurację klienta ConnectedTextures",
+  "cmd-toggle-desc": "Przełącz ConnectedTextures lub opcję wbudowanego pakietu vanilla i odbuduj",
+  "cmd-config-status": "[ConnectedTextures] Włączone: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Ustawiono {0} = {1} ({2} reguł dla {3} bloków, {4} kafelków).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Nieznana opcja. Prawidłowe opcje: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures jest wyłączone. Uruchom .ctm toggle all, aby włączyć ponownie."
 }

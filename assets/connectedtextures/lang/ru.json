@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Наведите взгляд на блок, чтобы проверить его соединённую текстуру.",
   "cmd-inspect-no-rules": "[ConnectedTextures] У блока {0} нет активных правил соединённых текстур.",
   "cmd-inspect-header": "[ConnectedTextures] Блок {0} (грань: {1}, правил: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   режим={0}, слот={1}, маска=0x{2:X2}, тайл={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   режим={0}, слот={1}, маска=0x{2:X2}, тайл={3}, subId={4}",
+  "cmd-config-desc": "Показать текущую клиентскую конфигурацию ConnectedTextures",
+  "cmd-toggle-desc": "Переключить ConnectedTextures или категорию встроенного ванильного набора и пересобрать",
+  "cmd-config-status": "[ConnectedTextures] Включено: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Параметр {0} = {1} ({2} правил для {3} блоков, {4} тайлов).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Неизвестный параметр. Доступные параметры: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures отключён. Выполните .ctm toggle all для включения."
 }

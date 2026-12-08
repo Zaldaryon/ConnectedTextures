@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Look at a block to inspect its connected texture state.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} has no active connected texture rules.",
   "cmd-inspect-header": "[ConnectedTextures] Block {0} (face: {1}, rules: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-config-desc": "Show current ConnectedTextures client configuration",
+  "cmd-toggle-desc": "Toggle ConnectedTextures or a built-in vanilla pack option and rebuild",
+  "cmd-config-status": "[ConnectedTextures] Enabled: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Set {0} = {1} ({2} rules across {3} blocks, {4} baked tiles).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Unknown option. Valid options: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures is currently disabled. Run .ctm toggle all to re-enable."
 }

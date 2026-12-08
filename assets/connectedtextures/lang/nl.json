@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Kijk naar een blok om de status van de verbonden textuur te inspecteren.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} heeft geen actieve regels voor verbonden texturen.",
   "cmd-inspect-header": "[ConnectedTextures] Blok {0} (zijde: {1}, regels: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   modus={0}, slot={1}, masker=0x{2:X2}, tegel={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   modus={0}, slot={1}, masker=0x{2:X2}, tegel={3}, subId={4}",
+  "cmd-config-desc": "Toon huidige clientconfiguratie van ConnectedTextures",
+  "cmd-toggle-desc": "Schakel ConnectedTextures of een ingebouwde vanilla-pakketoptie om en bouw opnieuw op",
+  "cmd-config-status": "[ConnectedTextures] Ingeschakeld: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} ingesteld op {1} ({2} regels voor {3} blokken, {4} tegels).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Onbekende optie. Geldige opties: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures is uitgeschakeld. Voer .ctm toggle all uit om opnieuw in te schakelen."
 }

@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] 接続テクスチャの状態を確認するにはブロックを見てください。",
   "cmd-inspect-no-rules": "[ConnectedTextures] ブロック {0} には有効な接続テクスチャルールがありません。",
   "cmd-inspect-header": "[ConnectedTextures] ブロック {0}（面: {1}、ルール数: {2}）",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-config-desc": "ConnectedTextures の現在のクライアント設定を表示します",
+  "cmd-toggle-desc": "ConnectedTextures または内蔵バニラパックの項目を切り替えて再構築します",
+  "cmd-config-status": "[ConnectedTextures] 有効: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} を {1} に設定しました（{3} ブロックに {2} ルール、生成タイル {4}）。",
+  "cmd-toggle-unknown": "[ConnectedTextures] 不明なオプションです。有効なオプション: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures は現在無効です。.ctm toggle all で再度有効にできます。"
 }

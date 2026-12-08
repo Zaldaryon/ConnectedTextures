@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Privește un bloc pentru a-i inspecta starea texturii conectate.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blocul {0} nu are reguli active de texturi conectate.",
   "cmd-inspect-header": "[ConnectedTextures] Bloc {0} (față: {1}, reguli: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mod={0}, slot={1}, mască=0x{2:X2}, dală={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mod={0}, slot={1}, mască=0x{2:X2}, dală={3}, subId={4}",
+  "cmd-config-desc": "Afișează configurația client curentă pentru ConnectedTextures",
+  "cmd-toggle-desc": "Comută ConnectedTextures sau o opțiune din pachetul vanilla integrat și reconstruiește",
+  "cmd-config-status": "[ConnectedTextures] Activ: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Setat {0} = {1} ({2} reguli pe {3} blocuri, {4} dale).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Opțiune necunoscută. Opțiuni valide: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures este dezactivat. Rulează .ctm toggle all pentru a reactiva."
 }

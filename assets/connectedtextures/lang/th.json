@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] มองไปที่บล็อกเพื่อตรวจสอบสถานะเท็กซ์เจอร์แบบเชื่อมต่อ",
   "cmd-inspect-no-rules": "[ConnectedTextures] บล็อก {0} ไม่มีกฎเท็กซ์เจอร์แบบเชื่อมต่อที่ใช้งานอยู่",
   "cmd-inspect-header": "[ConnectedTextures] บล็อก {0} (ด้าน: {1}, กฎ: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   mode={0}, slot={1}, mask=0x{2:X2}, tile={3}, subId={4}",
+  "cmd-config-desc": "แสดงการตั้งค่าไคลเอนต์ปัจจุบันของ ConnectedTextures",
+  "cmd-toggle-desc": "สลับการใช้งาน ConnectedTextures หรือหมวดหมู่ของแพ็กหลักแล้วสร้างใหม่",
+  "cmd-config-status": "[ConnectedTextures] เปิดใช้งาน: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] ตั้งค่า {0} = {1} ({2} กฎใน {3} บล็อก, สร้างไทล์ {4} ชิ้น)",
+  "cmd-toggle-unknown": "[ConnectedTextures] ตัวเลือกไม่ถูกต้อง ตัวเลือกที่ใช้ได้: {0}",
+  "cmd-disabled": "[ConnectedTextures] ขณะนี้ ConnectedTextures ปิดอยู่ พิมพ์ .ctm toggle all เพื่อเปิดใช้งานอีกครั้ง"
 }

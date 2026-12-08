@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] انظر إلى كتلة لفحص حالة القوام المتصل الخاصة بها.",
   "cmd-inspect-no-rules": "[ConnectedTextures] الكتلة {0} لا تحتوي على قواعد نشطة للقوام المتصل.",
   "cmd-inspect-header": "[ConnectedTextures] الكتلة {0} (الوجه: {1}، القواعد: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   الوضع={0}، الخانة={1}، القناع=0x{2:X2}، المربع={3}، subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   الوضع={0}، الخانة={1}، القناع=0x{2:X2}، المربع={3}، subId={4}",
+  "cmd-config-desc": "عرض إعدادات العميل الحالية لـ ConnectedTextures",
+  "cmd-toggle-desc": "تبديل ConnectedTextures أو خيار من الحزمة الأساسية وإعادة البناء",
+  "cmd-config-status": "[ConnectedTextures] مفعّل: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] تم تعيين {0} = {1} ({2} قاعدة عبر {3} كتلة، {4} مربعًا مُعدًا).",
+  "cmd-toggle-unknown": "[ConnectedTextures] خيار غير معروف. الخيارات الصالحة: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures معطّل حاليًا. نفّذ .ctm toggle all لإعادة التفعيل."
 }

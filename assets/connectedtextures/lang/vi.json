@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Hãy nhìn vào một khối để kiểm tra trạng thái họa tiết nối liền.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Khối {0} không có quy tắc họa tiết nối liền nào đang hoạt động.",
   "cmd-inspect-header": "[ConnectedTextures] Khối {0} (mặt: {1}, quy tắc: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   chế độ={0}, khe={1}, mặt nạ=0x{2:X2}, ô={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   chế độ={0}, khe={1}, mặt nạ=0x{2:X2}, ô={3}, subId={4}",
+  "cmd-config-desc": "Hiển thị cấu hình máy khách hiện tại của ConnectedTextures",
+  "cmd-toggle-desc": "Bật/tắt ConnectedTextures hoặc một tùy chọn của gói vanilla tích hợp và dựng lại",
+  "cmd-config-status": "[ConnectedTextures] Bật: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Đã đặt {0} = {1} ({2} quy tắc trên {3} khối, {4} ô đã tạo).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Tùy chọn không hợp lệ. Các tùy chọn hợp lệ: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures hiện đang tắt. Chạy .ctm toggle all để bật lại."
 }

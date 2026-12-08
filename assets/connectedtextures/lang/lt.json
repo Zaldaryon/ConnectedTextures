@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Pažiūrėkite į bloką, kad patikrintumėte jo sujungtos tekstūros būseną.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blokas {0} neturi aktyvių sujungtų tekstūrų taisyklių.",
   "cmd-inspect-header": "[ConnectedTextures] Blokas {0} (pusė: {1}, taisyklės: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   režimas={0}, lizdas={1}, kaukė=0x{2:X2}, plytelė={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   režimas={0}, lizdas={1}, kaukė=0x{2:X2}, plytelė={3}, subId={4}",
+  "cmd-config-desc": "Rodyti dabartinę ConnectedTextures kliento konfigūraciją",
+  "cmd-toggle-desc": "Perjungti ConnectedTextures arba įtaisytojo vanilla paketo parinktį ir perkurti",
+  "cmd-config-status": "[ConnectedTextures] Įjungta: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Nustatyta {0} = {1} ({2} taisyklių {3} blokams, {4} plytelių).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Nežinoma parinktis. Tinkamos parinktys: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures šiuo metu išjungtas. Paleiskite .ctm toggle all, kad vėl įjungtumėte."
 }

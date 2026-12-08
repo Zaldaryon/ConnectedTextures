@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Pogledajte blok da biste proverili stanje njegove povezane teksture.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} nema aktivnih pravila povezanih tekstura.",
   "cmd-inspect-header": "[ConnectedTextures] Blok {0} (strana: {1}, pravila: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, pločica={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, pločica={3}, subId={4}",
+  "cmd-config-desc": "Prikaži trenutnu klijentsku konfiguraciju za ConnectedTextures",
+  "cmd-toggle-desc": "Uključi ili isključi ConnectedTextures ili opciju ugrađenog vanilla paketa i ponovo izgradi",
+  "cmd-config-status": "[ConnectedTextures] Uključeno: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Postavljeno {0} = {1} ({2} pravila za {3} blokova, {4} pločica).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Nepoznata opcija. Važeće opcije: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures je trenutno isključen. Pokreni .ctm toggle all za ponovno uključivanje."
 }

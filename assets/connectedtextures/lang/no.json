@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Se på en blokk for å inspisere dens koblede tekstur.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blokk {0} har ingen aktive regler for koblede teksturer.",
   "cmd-inspect-header": "[ConnectedTextures] Blokk {0} (flate: {1}, regler: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   modus={0}, spor={1}, maske=0x{2:X2}, flis={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   modus={0}, spor={1}, maske=0x{2:X2}, flis={3}, subId={4}",
+  "cmd-config-desc": "Vis gjeldende klientkonfigurasjon for ConnectedTextures",
+  "cmd-toggle-desc": "Slå ConnectedTextures eller et innebygd vanilla-pakkevalg av/på og bygg på nytt",
+  "cmd-config-status": "[ConnectedTextures] Aktivert: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Satte {0} = {1} ({2} regler på {3} blokker, {4} fliser).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Ukjent valg. Gyldige valg: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures er deaktivert. Kjør .ctm toggle all for å aktivere igjen."
 }

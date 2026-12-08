@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Podívejte se na blok pro kontrolu jeho propojené textury.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blok {0} nemá žádná aktivní pravidla propojených textur.",
   "cmd-inspect-header": "[ConnectedTextures] Blok {0} (strana: {1}, pravidel: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, dlaždice={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   režim={0}, slot={1}, maska=0x{2:X2}, dlaždice={3}, subId={4}",
+  "cmd-config-desc": "Zobrazit aktuální klientskou konfiguraci ConnectedTextures",
+  "cmd-toggle-desc": "Přepnout ConnectedTextures nebo volbu vestavěného vanilla balíčku a znovu sestavit",
+  "cmd-config-status": "[ConnectedTextures] Aktivní: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Nastaveno {0} = {1} ({2} pravidel pro {3} bloků, {4} dlaždic).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Neznámá volba. Platné volby: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures je momentálně vypnutý. Pro zapnutí spusťte .ctm toggle all."
 }

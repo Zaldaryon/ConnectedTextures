@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Schaue einen Block an, um seinen Verbundtextur-Status zu prüfen.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Block {0} hat keine aktiven Verbundtextur-Regeln.",
   "cmd-inspect-header": "[ConnectedTextures] Block {0} (Seite: {1}, Regeln: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   Modus={0}, Slot={1}, Maske=0x{2:X2}, Kachel={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   Modus={0}, Slot={1}, Maske=0x{2:X2}, Kachel={3}, subId={4}",
+  "cmd-config-desc": "Aktuelle Client-Konfiguration von ConnectedTextures anzeigen",
+  "cmd-toggle-desc": "ConnectedTextures oder eine Option des Vanilla-Pakets umschalten und neu erstellen",
+  "cmd-config-status": "[ConnectedTextures] Aktiv: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] {0} auf {1} gesetzt ({2} Regeln für {3} Blöcke, {4} erzeugte Kacheln).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Unbekannte Option. Gültige Optionen: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures ist deaktiviert. Führe .ctm toggle all zum Reaktivieren aus."
 }

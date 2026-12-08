@@ -37,14 +37,14 @@ internal sealed class AtlasBaker
         this.apiImpl = apiImpl;
     }
 
-    internal ConnectedTextureSnapshot BakeDuringAtlasPopulation(BlockTextureAtlasManager atlasManager)
+    internal ConnectedTextureSnapshot BakeDuringAtlasPopulation(BlockTextureAtlasManager atlasManager, ConnectedTexturesConfig config)
     {
-        return BakeCore(atlasManager, startupPhase: true);
+        return BakeCore(atlasManager, config, startupPhase: true);
     }
 
-    internal ConnectedTextureSnapshot BakeRuntime(BlockTextureAtlasManager atlasManager)
+    internal ConnectedTextureSnapshot BakeRuntime(BlockTextureAtlasManager atlasManager, ConnectedTexturesConfig config)
     {
-        return BakeCore(atlasManager, startupPhase: false);
+        return BakeCore(atlasManager, config, startupPhase: false);
     }
 
     internal void RestoreAllInventoryTextures(IList<Block>? blocks)
@@ -89,7 +89,7 @@ internal sealed class AtlasBaker
         allocatedCtmSubIds.Clear();
     }
 
-    private ConnectedTextureSnapshot BakeCore(BlockTextureAtlasManager atlasManager, bool startupPhase)
+    private ConnectedTextureSnapshot BakeCore(BlockTextureAtlasManager atlasManager, ConnectedTexturesConfig config, bool startupPhase)
     {
         var sw = Stopwatch.StartNew();
         IList<Block>? blocks = capi.World?.Blocks;
@@ -103,6 +103,14 @@ internal sealed class AtlasBaker
         {
             allocatedCtmSubIds.Clear();
             originalInventoryTextures.Clear();
+        }
+
+        config.EnsureValid();
+        if (!config.Enabled)
+        {
+            sw.Stop();
+            capi.Logger.Notification("[ConnectedTextures] Disabled via ConnectedTexturesConfig.json; 0 tiles baked.");
+            return ConnectedTextureSnapshot.Empty;
         }
 
         if (blocks == null || blocks.Count == 0)
@@ -133,9 +141,22 @@ internal sealed class AtlasBaker
             if (!asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) continue;
             string text = asset.ToText();
             var parsed = RuleJsonParser.ParseExternalJson(text, asset.Location.ToString(), warn);
-            if (parsed.Count > 0)
+            if (parsed.Count == 0) continue;
+
+            bool isBuiltInPack = asset.Location.Domain.Equals("connectedtextures", StringComparison.OrdinalIgnoreCase);
+            if (!isBuiltInPack)
             {
                 allRules.AddRange(parsed);
+            }
+            else
+            {
+                for (int r = 0; r < parsed.Count; r++)
+                {
+                    if (config.ShouldIncludeBuiltInRule(parsed[r], out var effective))
+                    {
+                        allRules.Add(effective);
+                    }
+                }
             }
         }
 

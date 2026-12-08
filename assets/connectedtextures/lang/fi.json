@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Katso lohkoa tutkiaksesi sen yhdistetyn tekstuurin tilaa.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Lohkolla {0} ei ole aktiivisia yhdistetyn tekstuurin sääntöjä.",
   "cmd-inspect-header": "[ConnectedTextures] Lohko {0} (sivu: {1}, säännöt: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   tila={0}, paikka={1}, maski=0x{2:X2}, ruutu={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   tila={0}, paikka={1}, maski=0x{2:X2}, ruutu={3}, subId={4}",
+  "cmd-config-desc": "Näytä ConnectedTextures-asiakasasetukset",
+  "cmd-toggle-desc": "Vaihda ConnectedTextures tai sisäänrakennetun vanilla-paketin asetus ja rakenna uudelleen",
+  "cmd-config-status": "[ConnectedTextures] Käytössä: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Asetettiin {0} = {1} ({2} sääntöä {3} lohkolle, {4} ruutua).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Tuntematon valinta. Kelvolliset valinnat: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures on pois käytöstä. Ota käyttöön komennolla .ctm toggle all."
 }

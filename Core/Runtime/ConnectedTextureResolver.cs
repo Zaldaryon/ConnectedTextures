@@ -121,7 +121,8 @@ internal static class ConnectedTextureResolver
         int worldFace,
         IBlockAccessor accessor,
         BlockPos pos,
-        out FaceInspectionResult result)
+        out FaceInspectionResult result,
+        int uvRotationSteps = 0)
     {
         result = default;
         int blockId = block.BlockId;
@@ -143,7 +144,7 @@ internal static class ConnectedTextureResolver
             return false;
         }
 
-        if (EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, 0, out int subId, out byte mask, out int tileIdx))
+        if (EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, uvRotationSteps, out int subId, out byte mask, out int tileIdx))
         {
             result = new FaceInspectionResult(rule, mask, tileIdx, subId);
             return true;

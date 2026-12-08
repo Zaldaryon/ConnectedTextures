@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Horfðu á kubb til að skoða stöðu tengdrar áferðar.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Kubbur {0} hefur engar virkar reglur um tengda áferð.",
   "cmd-inspect-header": "[ConnectedTextures] Kubbur {0} (hlið: {1}, reglur: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   hamur={0}, rauf={1}, gríma=0x{2:X2}, flís={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   hamur={0}, rauf={1}, gríma=0x{2:X2}, flís={3}, subId={4}",
+  "cmd-config-desc": "Sýna núverandi biðlarastillingar ConnectedTextures",
+  "cmd-toggle-desc": "Kveikja eða slökkva á ConnectedTextures eða valkosti í innbyggða pakkanum og endurbyggja",
+  "cmd-config-status": "[ConnectedTextures] Virkt: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Stilti {0} = {1} ({2} reglur á {3} kubbum, {4} flísar).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Óþekktur valkostur. Gildir valkostir: {0}",
+  "cmd-disabled": "[ConnectedTextures] Slökkt er á ConnectedTextures. Keyrðu .ctm toggle all til að virkja aftur."
 }

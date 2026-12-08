@@ -206,7 +206,7 @@ internal static class CompactTileStitcher
         out StitchedTileSet result,
         out string? error)
     {
-        result = default;
+        result = default!;
         error = null;
 
         if (overlay4 == null || overlay4.Length != 4)

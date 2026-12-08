@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Guarda un blocco per ispezionare lo stato della texture connessa.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Il blocco {0} non ha regole attive di texture connessa.",
   "cmd-inspect-header": "[ConnectedTextures] Blocco {0} (faccia: {1}, regole: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, slot={1}, maschera=0x{2:X2}, riquadro={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   modo={0}, slot={1}, maschera=0x{2:X2}, riquadro={3}, subId={4}",
+  "cmd-config-desc": "Mostra la configurazione client corrente di ConnectedTextures",
+  "cmd-toggle-desc": "Attiva o disattiva ConnectedTextures o un'opzione del pacchetto vanilla e ricostruisci",
+  "cmd-config-status": "[ConnectedTextures] Attivo: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Impostato {0} = {1} ({2} regole su {3} blocchi, {4} riquadri).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Opzione sconosciuta. Opzioni valide: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures è disattivato. Esegui .ctm toggle all per riattivarlo."
 }

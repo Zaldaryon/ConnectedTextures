@@ -9,5 +9,11 @@
   "cmd-inspect-none": "[ConnectedTextures] Titta på ett block för att inspektera dess anslutna textur.",
   "cmd-inspect-no-rules": "[ConnectedTextures] Blocket {0} har inga aktiva regler för anslutna texturer.",
   "cmd-inspect-header": "[ConnectedTextures] Block {0} (sida: {1}, regler: {2})",
-  "cmd-inspect-rule": "[ConnectedTextures]   läge={0}, plats={1}, mask=0x{2:X2}, ruta={3}, subId={4}"
+  "cmd-inspect-rule": "[ConnectedTextures]   läge={0}, plats={1}, mask=0x{2:X2}, ruta={3}, subId={4}",
+  "cmd-config-desc": "Visa aktuell klientkonfiguration för ConnectedTextures",
+  "cmd-toggle-desc": "Växla ConnectedTextures eller ett inbyggt vanilla-paketalternativ och bygg om",
+  "cmd-config-status": "[ConnectedTextures] Aktiverad: {0} | glass: {1} | glassSlabs: {2} | polishedRock: {3} | polishedRockSlabs: {4} | rivetedMetal: {5} | connectDifferentGlassColors: {6} | innerSeams: {7}",
+  "cmd-toggle-updated": "[ConnectedTextures] Satte {0} = {1} ({2} regler på {3} block, {4} rutor).",
+  "cmd-toggle-unknown": "[ConnectedTextures] Okänt alternativ. Giltiga alternativ: {0}",
+  "cmd-disabled": "[ConnectedTextures] ConnectedTextures är inaktiverat. Kör .ctm toggle all för att aktivera igen."
 }
