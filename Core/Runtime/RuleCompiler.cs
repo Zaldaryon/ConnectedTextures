@@ -51,7 +51,7 @@ internal sealed class ResolvedBlockRuleBinding
 internal static class RuleCompiler
 {
     internal static IReadOnlyList<ResolvedBlockRuleBinding> ResolveWinningRules(
-        IReadOnlyList<Block> blocks,
+        IList<Block> blocks,
         IReadOnlyList<ConnectedTextureRuleSpec> allRules,
         IReadOnlyDictionary<string, System.Func<Block, bool>> apiGroupMatchers,
         IReadOnlyDictionary<string, IConnectedTexturePredicate> customPredicates,
@@ -324,7 +324,7 @@ internal static class RuleCompiler
     private static void CompilePredicate(
         ConnectPredicateSpec spec,
         Block self,
-        IReadOnlyList<Block> blocks,
+        IList<Block> blocks,
         int blockCapacity,
         Dictionary<string, BlockIdBitset> groupBitsets,
         Dictionary<string, BlockIdBitset> baseCodeCache,
@@ -451,7 +451,7 @@ internal static class RuleCompiler
         }
     }
 
-    private static BlockIdBitset MaterializeSimplePredicateBitset(ConnectMatchKind kind, Block self, IReadOnlyList<Block> blocks, int blockCapacity)
+    private static BlockIdBitset MaterializeSimplePredicateBitset(ConnectMatchKind kind, Block self, IList<Block> blocks, int blockCapacity)
     {
         var bits = new BlockIdBitset(blockCapacity);
         if (kind == ConnectMatchKind.SameBlock)
