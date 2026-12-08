@@ -4,7 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>ConnectedTextures</AssemblyName>
     <RootNamespace>ConnectedTextures</RootNamespace>
-    <Version>0.1.0</Version>
+    <ModInfoPath>$(MSBuildProjectDirectory)/modinfo.json</ModInfoPath>
+    <ModVersion Condition="Exists('$(ModInfoPath)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ModInfoPath)')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</ModVersion>
+    <ModVersion Condition="'$(ModVersion)' == ''">0.1.0</ModVersion>
+    <Version>$(ModVersion)</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <UseAppHost>false</UseAppHost>
@@ -12,6 +15,32 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <TieredCompilation>true</TieredCompilation>
     <TieredPGO>true</TieredPGO>
+    <PackageMod Condition="'$(PackageMod)' == ''">true</PackageMod>
+    <DeployMod Condition="'$(DeployMod)' == ''">false</DeployMod>
+  </PropertyGroup>
+
+  <!-- Portable Vintage Story installation discovery (override with VINTAGE_STORY env var or -p:VINTAGE_STORY=...) -->
+  <PropertyGroup>
+    <VsInstallDir Condition="'$(VINTAGE_STORY)' != '' and Exists('$(VINTAGE_STORY)/VintagestoryAPI.dll')">$(VINTAGE_STORY)</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(VINTAGE_STORY_HOME)' != '' and Exists('$(VINTAGE_STORY_HOME)/VintagestoryAPI.dll')">$(VINTAGE_STORY_HOME)</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(VINTAGE_STORY_PATH)' != '' and Exists('$(VINTAGE_STORY_PATH)/VintagestoryAPI.dll')">$(VINTAGE_STORY_PATH)</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('$(HOME)/.local/share/vintagestory/VintagestoryAPI.dll')">$(HOME)/.local/share/vintagestory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('$(HOME)/Games/VintageStory/VintagestoryAPI.dll')">$(HOME)/Games/VintageStory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('$(HOME)/Games/vintagestory/VintagestoryAPI.dll')">$(HOME)/Games/vintagestory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(APPDATA)' != '' and Exists('$(APPDATA)/Vintagestory/VintagestoryAPI.dll')">$(APPDATA)/Vintagestory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and '$(LOCALAPPDATA)' != '' and Exists('$(LOCALAPPDATA)/Vintagestory/VintagestoryAPI.dll')">$(LOCALAPPDATA)/Vintagestory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('C:/Program Files/Vintagestory/VintagestoryAPI.dll')">C:/Program Files/Vintagestory</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('$(HOME)/Applications/Vintage Story.app/Contents/Resources/VintagestoryAPI.dll')">$(HOME)/Applications/Vintage Story.app/Contents/Resources</VsInstallDir>
+    <VsInstallDir Condition="'$(VsInstallDir)' == '' and Exists('/Applications/Vintage Story.app/Contents/Resources/VintagestoryAPI.dll')">/Applications/Vintage Story.app/Contents/Resources</VsInstallDir>
+  </PropertyGroup>
+
+  <!-- Portable Vintage Story Mods folder discovery (used only when -p:DeployMod=true) -->
+  <PropertyGroup>
+    <VsModsDir Condition="'$(VINTAGE_STORY_MODS)' != '' and Exists('$(VINTAGE_STORY_MODS)')">$(VINTAGE_STORY_MODS)</VsModsDir>
+    <VsModsDir Condition="'$(VsModsDir)' == '' and '$(VINTAGE_STORY_DATA)' != '' and Exists('$(VINTAGE_STORY_DATA)/Mods')">$(VINTAGE_STORY_DATA)/Mods</VsModsDir>
+    <VsModsDir Condition="'$(VsModsDir)' == '' and '$(XDG_CONFIG_HOME)' != '' and Exists('$(XDG_CONFIG_HOME)/VintagestoryData/Mods')">$(XDG_CONFIG_HOME)/VintagestoryData/Mods</VsModsDir>
+    <VsModsDir Condition="'$(VsModsDir)' == '' and '$(HOME)' != '' and Exists('$(HOME)/.config/VintagestoryData/Mods')">$(HOME)/.config/VintagestoryData/Mods</VsModsDir>
+    <VsModsDir Condition="'$(VsModsDir)' == '' and '$(APPDATA)' != '' and Exists('$(APPDATA)/VintagestoryData/Mods')">$(APPDATA)/VintagestoryData/Mods</VsModsDir>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,19 +49,19 @@
 
   <ItemGroup>
     <Reference Include="VintagestoryAPI">
-      <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+      <HintPath>$(VsInstallDir)/VintagestoryAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="VintagestoryLib">
-      <HintPath>$(VINTAGE_STORY)/VintagestoryLib.dll</HintPath>
+      <HintPath>$(VsInstallDir)/VintagestoryLib.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>$(VINTAGE_STORY)/Lib/0Harmony.dll</HintPath>
+      <HintPath>$(VsInstallDir)/Lib/0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json">
-      <HintPath>$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll</HintPath>
+      <HintPath>$(VsInstallDir)/Lib/Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -44,24 +73,43 @@
     </Content>
   </ItemGroup>
 
-  <Target Name="Package" AfterTargets="Build">
+  <Target Name="CheckVintageStoryInstall" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(VsInstallDir)' == '' or !Exists('$(VsInstallDir)/VintagestoryAPI.dll')"
+           Text="Vintage Story installation not found (missing VintagestoryAPI.dll). Set the VINTAGE_STORY environment variable or pass -p:VINTAGE_STORY=/path/to/vintagestory." />
+  </Target>
+
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(PackageMod)' == 'true'">
     <PropertyGroup>
-      <ModName>ConnectedTextures</ModName>
-      <DllPath>$(OutputPath)ConnectedTextures.dll</DllPath>
+      <PackageStageDir>$(IntermediateOutputPath)package</PackageStageDir>
+      <ModZipPath>bin/$(AssemblyName)-$(ModVersion).zip</ModZipPath>
     </PropertyGroup>
 
     <ItemGroup>
-      <ModAssets Include="assets\**\*" />
+      <ModAssets Include="assets/**/*" />
     </ItemGroup>
 
-    <RemoveDir Directories="bin\temp" />
-    <MakeDir Directories="bin\temp" />
-    <Copy SourceFiles="$(DllPath)" DestinationFolder="bin\temp\" />
-    <Copy SourceFiles="modinfo.json" DestinationFolder="bin\temp\" />
-    <Copy SourceFiles="modicon.png" DestinationFolder="bin\temp\" />
-    <Copy SourceFiles="@(ModAssets)" DestinationFiles="@(ModAssets->'bin\temp\%(Identity)')" />
+    <RemoveDir Directories="$(PackageStageDir)" />
+    <MakeDir Directories="$(PackageStageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageStageDir)" />
+    <Copy SourceFiles="modinfo.json" DestinationFolder="$(PackageStageDir)" />
+    <Copy SourceFiles="modicon.png" DestinationFolder="$(PackageStageDir)" />
+    <Copy SourceFiles="@(ModAssets)" DestinationFiles="@(ModAssets->'$(PackageStageDir)/%(Identity)')" />
 
-    <ZipDirectory SourceDirectory="bin\temp\" DestinationFile="bin\$(ModName).zip" Overwrite="true" />
-    <RemoveDir Directories="bin\temp" />
+    <Delete Files="$(ModZipPath)" Condition="Exists('$(ModZipPath)')" />
+    <ZipDirectory SourceDirectory="$(PackageStageDir)" DestinationFile="$(ModZipPath)" Overwrite="true" />
+    <RemoveDir Directories="$(PackageStageDir)" />
+
+    <Message Importance="High" Text="Packaged mod archive: $(ModZipPath)" />
+  </Target>
+
+  <Target Name="DeployModToGame" AfterTargets="PackageMod" Condition="'$(Configuration)' == 'Release' and '$(PackageMod)' == 'true' and '$(DeployMod)' == 'true'">
+    <Error Condition="'$(VsModsDir)' == '' or !Exists('$(VsModsDir)')"
+           Text="Vintage Story Mods directory not found. Set VINTAGE_STORY_MODS or VINTAGE_STORY_DATA to deploy." />
+    <ItemGroup>
+      <OldModZips Include="$(VsModsDir)/$(AssemblyName)*.zip" />
+    </ItemGroup>
+    <Delete Files="@(OldModZips)" />
+    <Copy SourceFiles="bin/$(AssemblyName)-$(ModVersion).zip" DestinationFolder="$(VsModsDir)" />
+    <Message Importance="High" Text="Deployed $(AssemblyName)-$(ModVersion).zip to $(VsModsDir)" />
   </Target>
 </Project>

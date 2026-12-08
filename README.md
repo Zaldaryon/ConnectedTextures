@@ -118,10 +118,13 @@ var ctmApi = capi.ModLoader.GetModSystem<ConnectedTexturesModSystem>()?.Api;
 
 ## Building from source
 
-Set `VINTAGE_STORY` to your Vintage Story 1.22+ installation directory (or install to a standard path), then run:
+Set `VINTAGE_STORY` to your Vintage Story 1.22+ installation directory (or install to a standard OS path), then run:
 
-- Linux: `./build.sh` (or `./build.sh -nodeploy` to skip installing into your Mods folder)
-- Windows: `build.bat`
+```bash
+dotnet build -c Release
+```
+
+This outputs the packaged mod archive at `bin/ConnectedTextures-<version>.zip`. To also copy the archive into your Vintage Story `Mods` folder, pass `-p:DeployMod=true`.
 
 ## License
 
