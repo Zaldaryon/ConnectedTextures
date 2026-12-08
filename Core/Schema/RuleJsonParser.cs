@@ -314,9 +314,10 @@ internal static class RuleJsonParser
         TileOrder tileOrder = TileOrder.Default;
         if (!string.IsNullOrWhiteSpace(tileOrderStr))
         {
-            if (tileOrderStr.Equals("optifine", StringComparison.OrdinalIgnoreCase))
+            if (tileOrderStr.Equals("classic", StringComparison.OrdinalIgnoreCase)
+                || tileOrderStr.Equals("legacy", StringComparison.OrdinalIgnoreCase))
             {
-                tileOrder = TileOrder.Optifine;
+                tileOrder = TileOrder.Classic;
             }
             else if (!tileOrderStr.Equals("default", StringComparison.OrdinalIgnoreCase))
             {

@@ -27,7 +27,7 @@ internal static class MaskLookupTables
 
     /// <summary>
     /// Standard 47-tile index for the fully connected interior tile (all 8 neighbors connected).
-    /// Matches the canonical 12x4 OptiFine/Continuity 47-tile sheet (tile 26).
+    /// Matches the standard 12x4 47-tile connected-texture sheet (tile 26).
     /// </summary>
     internal const byte FullInteriorTile47 = 26;
 
@@ -42,9 +42,9 @@ internal static class MaskLookupTables
     /// </summary>
     internal static readonly byte[] Mask256ToTile47 = BuildMask256ToTile47();
 
-    private static readonly int[] CompactOptifineRemap = { 0, 2, 3, 1, 4 };
-    private static readonly int[] Linear4OptifineRemap = { 3, 0, 1, 2 };
-    private static readonly int[] Linear7OptifineRemap = { 3, 0, 1, 2, 4, 5, 6 };
+    private static readonly int[] CompactClassicRemap = { 0, 2, 3, 1, 4 };
+    private static readonly int[] Linear4ClassicRemap = { 3, 0, 1, 2 };
+    private static readonly int[] Linear7ClassicRemap = { 3, 0, 1, 2, 4, 5, 6 };
 
     internal static byte MapLinear4(bool startConnected, bool endConnected)
     {
@@ -90,16 +90,16 @@ internal static class MaskLookupTables
         return 0;
     }
 
-    internal static int[]? GetOptifineRemap(ConnectedTextureMode mode)
+    internal static int[]? GetClassicRemap(ConnectedTextureMode mode)
     {
         return mode switch
         {
-            ConnectedTextureMode.Compact => CompactOptifineRemap,
-            ConnectedTextureMode.Horizontal => Linear4OptifineRemap,
-            ConnectedTextureMode.Vertical => Linear4OptifineRemap,
-            ConnectedTextureMode.Pillar => Linear4OptifineRemap,
-            ConnectedTextureMode.HorizontalVertical => Linear7OptifineRemap,
-            ConnectedTextureMode.VerticalHorizontal => Linear7OptifineRemap,
+            ConnectedTextureMode.Compact => CompactClassicRemap,
+            ConnectedTextureMode.Horizontal => Linear4ClassicRemap,
+            ConnectedTextureMode.Vertical => Linear4ClassicRemap,
+            ConnectedTextureMode.Pillar => Linear4ClassicRemap,
+            ConnectedTextureMode.HorizontalVertical => Linear7ClassicRemap,
+            ConnectedTextureMode.VerticalHorizontal => Linear7ClassicRemap,
             _ => null
         };
     }
@@ -120,7 +120,7 @@ internal static class MaskLookupTables
 
     private static byte[] BuildTile47ToCanonicalMask()
     {
-        // Canonical OptiFine/Continuity 12x4 CTM table (indices 0..46):
+        // Standard 12x4 connected-texture table (indices 0..46):
         // Row 0 (0..11)
         // Row 1 (12..23)
         // Row 2 (24..35)
@@ -190,7 +190,7 @@ internal static class MaskLookupTables
     private static byte[] BuildMask256ToTile47()
     {
         // Fix exact canonical masks for tiles 4, 5, 14, 38:
-        // In standard OptiFine 12x4 CTM:
+        // In the standard 12x4 47-tile layout:
         //   4  = S | E | W       (T-top, NO lower diagonals -> both SW and SE inner corners)
         //   5  = N | E | W       (T-bottom, NO upper diagonals -> both NW and NE inner corners)
         //   14 = S | E | W | SE | SW (top edge, full lower fill)

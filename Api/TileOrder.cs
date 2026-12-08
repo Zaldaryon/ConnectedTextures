@@ -11,7 +11,7 @@ public enum TileOrder
     Default,
 
     /// <summary>
-    /// Legacy OptiFine/Continuity index ordering, remapped once at atlas load time.
+    /// Classic CTM sprite-sheet index ordering (where tile 0 is not isolated in linear/compact sheets), remapped once at atlas load time.
     /// </summary>
-    Optifine
+    Classic
 }

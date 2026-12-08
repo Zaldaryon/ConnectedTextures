@@ -207,12 +207,12 @@ internal static class SpriteSheetSlicer
 
     private static RawBitmap[] ApplyTileOrder(RawBitmap[] rawTiles, TileOrder order, ConnectedTextureMode mode)
     {
-        if (order != TileOrder.Optifine)
+        if (order != TileOrder.Classic)
         {
             return rawTiles;
         }
 
-        int[]? map = MaskLookupTables.GetOptifineRemap(mode);
+        int[]? map = MaskLookupTables.GetClassicRemap(mode);
         if (map == null || map.Length != rawTiles.Length)
         {
             return rawTiles;

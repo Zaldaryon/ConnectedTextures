@@ -8,8 +8,8 @@
   "authors": [
     "Zaldaryon"
   ],
-  "description": "Connected textures library and engine for Vintage Story",
-  "version": "0.1.0",
+  "description": "Connected textures library, engine, and configurable vanilla pack for Vintage Story",
+  "version": "0.2.0",
   "dependencies": {
     "game": "1.22.0"
   }

@@ -4,11 +4,36 @@ Connected textures library and rendering engine for Vintage Story 1.22.0+ (.NET 
 
 ConnectedTextures runs strictly on the client (`requiredOnServer: false`), works on vanilla multiplayer servers, and leaves saves completely untouched. You can add it to or remove it from an existing world at any time without affecting blocks or world data. Connected tiles are baked on the CPU once during block atlas loading and resolved with zero hot-path allocations. Every connected face stays a single quad with native mipmaps, ambient occlusion, shaders, and full compatibility with vanilla 1.22 texture bleeding.
 
-`v0.1.0` ships as a pure library and API with no vanilla block overrides enabled by default. Installing it on its own will not change vanilla blocks until you also add a mod or texture pack that defines connected texture rules. A built-in, toggleable vanilla pack (framed glass and other connectable vanilla blocks) is planned for `v0.2.0`.
+## Built-in vanilla pack
+
+`v0.2.0` includes a configurable, vanilla-faithful connected textures pack enabled by default. It uses only transparent `32x32` overlays composited over your live vanilla or resource-pack textures, so it preserves custom texture packs and respects every rock, glass tint, and metal palette:
+
+- `glass`: all 11 full glass blocks (`plain`, `quartz`, and 9 colored glass blocks) on `#frame` with `innerSeams: true`.
+- `glassSlabs`: all 121 glass slab variants across wide faces and narrow slab edges (matching color and orientation).
+- `polishedRock`: all vanilla polished rock blocks on the 6 outer faces (leaving chisel `inside-*` slots untouched).
+- `polishedRockSlabs`: all vanilla polished rock slabs on wide faces and horizontal narrow slab edges.
+- `rivetedMetal`: all 23 new riveted metal blocks (`metalblock-new-riveted-*`).
+
+Built-in rules run at `priority: 25`, so any third-party texture pack (default `priority: 100`) or `"disable": true` rule overrides them automatically. You can toggle any category or option in `ModConfig/ConnectedTexturesConfig.json` or live in-game with `.ctm toggle <option>`:
+
+```json
+{
+  "Enabled": true,
+  "VanillaPack": {
+    "Glass": true,
+    "GlassSlabs": true,
+    "PolishedRock": true,
+    "PolishedRockSlabs": true,
+    "RivetedMetal": true,
+    "ConnectDifferentGlassColors": false,
+    "InnerSeams": true
+  }
+}
+```
 
 ## Installation
 
-Download `ConnectedTextures-0.1.0.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
+Download `ConnectedTextures-0.2.0.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
 
 ## Quick start for mod and pack authors
 
@@ -74,7 +99,7 @@ Example `assets/mypack/config/connectedtextures/glass.json`:
 ]
 ```
 
-Higher `priority` values win per `(block, texture, face)`. Default priorities are `0` for inline attributes, `50` for C# API registrations, and `100` for external JSON packs. Set `"disable": true` on a higher-priority rule to turn off lower-priority rules for specific blocks, texture slots, or faces.
+Higher `priority` values win per `(block, texture, face)`. Default priorities are `0` for inline attributes, `25` for the built-in vanilla pack, `50` for C# API registrations, and `100` for external JSON packs. Set `"disable": true` on a higher-priority rule to turn off lower-priority rules for specific blocks, texture slots, or faces.
 
 ### Drawing a `2x2` texture (`border` and `overlay` modes)
 
@@ -96,7 +121,7 @@ If tile `3` (inner corners) is completely transparent in `border` mode, Connecte
 
 ## Supported modes
 
-All modes use tile `0` as the isolated tile by default (`"tileOrder": "default"`). Set `"tileOrder": "optifine"` on `compact`, `horizontal`, `vertical`, `pillar`, `horizontal+vertical`, or `vertical+horizontal` to load legacy OptiFine or Continuity sheets with zero runtime overhead.
+All modes use tile `0` as the isolated tile by default (`"tileOrder": "default"`). Set `"tileOrder": "classic"` (or `"legacy"`) on `compact`, `horizontal`, `vertical`, `pillar`, `horizontal+vertical`, or `vertical+horizontal` to load classic CTM sprite sheets (where tile `0` is the start edge or interior instead of isolated) with zero runtime overhead.
 
 The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (for example `"mypack:block/glass/ctm/*"`), or an explicit JSON array of tile paths.
 
@@ -106,9 +131,9 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | `compact` | `tiles`: `5x1`, `1x5`, `3x2` sheet, or 5 files | `[0: isolated, 1: horizontal, 2: vertical, 3: interior, 4: inner corners]`. CPU-stitched into full single-quad tiles with no 4-subquad mipmap seams. |
 | `full` | `tiles`: `12x4` sheet or 47 files | Full 47-tile 8-way connected textures. |
 | `simple` | `tiles`: `4x4` sheet or 16 files | 4-way cardinal connected textures (`N=1, E=2, S=4, W=8`). |
-| `horizontal` | `tiles`: `4x1`, `2x2`, or 4 files | `[0: isolated, 1: leftEnd, 2: middle, 3: rightEnd]`. |
-| `vertical` | `tiles`: `4x1`, `1x4`, `2x2`, or 4 files | `[0: isolated, 1: topEnd, 2: middle, 3: bottomEnd]`. |
-| `pillar` | `tiles`: `4x1`, `1x4`, `2x2`, or 4 files | Follows block axis (`axis`: `"auto"`, `"x"`, `"y"`, or `"z"`) and leaves end-caps untouched when `faces` is omitted. |
+| `horizontal` | `tiles` or `overlay`: `4x1`, `2x2`, or 4 files | `[0: isolated, 1: leftEnd, 2: middle, 3: rightEnd]`. Supports `overlay` compositing over `base` or `replaceBase: true`. |
+| `vertical` | `tiles` or `overlay`: `4x1`, `1x4`, `2x2`, or 4 files | `[0: isolated, 1: topEnd, 2: middle, 3: bottomEnd]`. Supports `overlay` compositing over `base` or `replaceBase: true`. |
+| `pillar` | `tiles` or `overlay`: `4x1`, `1x4`, `2x2`, or 4 files | Follows block axis (`axis`: `"auto"`, `"x"`, `"y"`, or `"z"`) and leaves end-caps untouched when `faces` is omitted. Supports `overlay` compositing. |
 | `horizontal+vertical` | `tiles`: `7x1` or 7 files | Horizontal joins take precedence; falls back to vertical. |
 | `vertical+horizontal` | `tiles`: `7x1` or 7 files | Vertical joins take precedence; falls back to horizontal. |
 | `top` | `tile`: 1 PNG | Replaces horizontal sides (`faces` defaults to `"sides"`) when the block directly above matches `connect`. |
@@ -123,14 +148,14 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | --- | --- | --- |
 | `targets` | Block code (inline) | Wildcard block code or array of codes (for example `["game:glass-*"]`). Required in external packs. |
 | `exclude` | `[]` | Wildcard block codes excluded from `targets`. |
-| `texture` | `"*"` | Target texture slot name (for example `"frame"`, `"up"`, or `"*"` for all slots). |
+| `texture` | `"*"` | Target texture slot name or array of slot names (for example `"frame"`, `["north", "east", "south", "west", "up", "down"]`, or `"*"` for all slots). |
 | `mode` | Required | One of the 14 modes listed above (unless `disable: true`). |
 | `overlay`, `tiles`, `tile` | Mode-dependent | Texture asset path, wildcard path, or array of paths. Paths omit `textures/` and `.png` by default. |
-| `base` | Block's own texture | Optional base texture override for `border` mode. |
+| `base` | Block's own texture | Optional base texture override or ordered fallback array (for example `["primary", "fallback"]`) for `border` and linear overlay modes. |
 | `blendMode` | `"Normal"` | Vintage Story `EnumColorBlendMode` used when compositing `border` or `overlay` (`Normal`, `Overlay`, `Multiply`, `Screen`, etc.). |
 | `replaceBase` | `false` | In `border` mode, draws onto a transparent canvas instead of compositing over the block's base texture. |
 | `preserveAlternates` | `false` | In `border` and `overlay` modes, bakes connected variants separately for each vanilla alternate texture on the block. |
-| `tileOrder` | `"default"` | `"default"` (`0 = isolated`) or `"optifine"` (remaps OptiFine/Continuity indices at load time). |
+| `tileOrder` | `"default"` | `"default"` (`0 = isolated`) or `"classic"` / `"legacy"` (remaps classic CTM sheet indices at load time). |
 | `faces` | `"all"` (`"sides"` for `top`) | Face filter: `"all"`, `"sides"`, `"horizontal"`, `"vertical"`, or any combination of `"north"`, `"east"`, `"south"`, `"west"`, `"up"`, `"down"`. |
 | `connect` | `"sameBlock"` | Connection predicate (string shorthand or predicate object). |
 | `connectGroup` | None | Cross-mod group name that matching target blocks automatically join. |
@@ -138,7 +163,7 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | `axis` | `"auto"` | Pillar orientation for `pillar` mode: `"auto"`, `"x"`, `"y"`, or `"z"`. |
 | `width`, `height` | Required for `repeat` | Grid dimensions of the repeating mural. |
 | `weights` | Equal weights | Optional integer weight array for `random` mode. |
-| `priority` | `0` inline / `50` API / `100` external | Higher values override lower values for the same `(block, texture, face)`. |
+| `priority` | `0` inline / `25` vanilla / `50` API / `100` external | Higher values override lower values for the same `(block, texture, face)`. |
 | `disable` | `false` | Suppresses lower-priority rules for matching targets, texture slots, and faces. |
 
 ## Connection predicates
@@ -199,7 +224,9 @@ if (ctmApi != null)
 
 While authoring packs, you can edit JSON or PNG assets and reload live in-game without restarting Vintage Story:
 
-- `.ctm reload`: reloads rules, bakes atlas tiles, refreshes inventory meshes, and redraws loaded chunks.
+- `.ctm reload`: reloads `ConnectedTexturesConfig.json`, rules, and textures, bakes atlas tiles, refreshes inventory meshes, and redraws loaded chunks.
+- `.ctm config`: prints the current master switch and built-in vanilla pack toggle states.
+- `.ctm toggle <option>`: toggles `all`, `glass`, `glassSlabs`, `polishedRock`, `polishedRockSlabs`, `rivetedMetal`, `connectDifferentGlassColors`, or `innerSeams`, saves config, and rebuilds live.
 - `.ctm inspect`: shows active rules, bitmask, tile index, and resolved texture sub-ID for the block under your crosshair.
 - `.ctm stats`: prints compiled block count, rule count, baked tiles, deduplicated tiles, and last bake duration.
 
