@@ -88,7 +88,7 @@ internal static class FaceTangentTable
         return worldFace == BlockFacing.DOWN.Index ? ((4 - rot) & 3) : rot;
     }
 
-    internal static EnumAxis InferPillarAxis(string? axisSpec, string? blockCode, IReadOnlyDictionary<string, string>? variant)
+    internal static EnumAxis InferPillarAxis(string? axisSpec, string? blockCode, IDictionary<string, string>? variant)
     {
         if (!string.IsNullOrWhiteSpace(axisSpec))
         {

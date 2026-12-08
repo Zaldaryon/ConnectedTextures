@@ -20,7 +20,7 @@ internal static class RuleJsonParser
     internal static IReadOnlyList<ConnectedTextureRuleSpec> ParseInlineAttributes(
         JsonObject? blockAttributes,
         string blockCode,
-        IReadOnlyDictionary<string, string>? variant,
+        IDictionary<string, string>? variant,
         Action<string> logWarning)
     {
         if (blockAttributes == null || !blockAttributes.KeyExists("connectedTextures"))
@@ -113,7 +113,7 @@ internal static class RuleJsonParser
         return results;
     }
 
-    internal static string ExpandPlaceholders(string template, IReadOnlyDictionary<string, string>? variant)
+    internal static string ExpandPlaceholders(string template, IDictionary<string, string>? variant)
     {
         if (string.IsNullOrEmpty(template) || variant == null || variant.Count == 0 || template.IndexOf('{') < 0)
         {
@@ -240,7 +240,7 @@ internal static class RuleJsonParser
         int defaultPriority,
         string? implicitTarget,
         string defaultTextureSlot,
-        IReadOnlyDictionary<string, string>? variant,
+        IDictionary<string, string>? variant,
         Action<string> logWarning,
         out ConnectedTextureRuleSpec? rule)
     {
@@ -587,7 +587,7 @@ internal static class RuleJsonParser
         }
     }
 
-    private static string? ExpandNullable(string? value, IReadOnlyDictionary<string, string>? variant)
+    private static string? ExpandNullable(string? value, IDictionary<string, string>? variant)
     {
         return value == null ? null : ExpandPlaceholders(value, variant);
     }
