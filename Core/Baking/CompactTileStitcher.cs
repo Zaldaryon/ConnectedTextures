@@ -198,6 +198,92 @@ internal static class CompactTileStitcher
         return true;
     }
 
+    internal static bool StitchLinearOverlay(
+        RawBitmap? baseTile,
+        RawBitmap[] overlay4,
+        EnumColorBlendMode blendMode,
+        bool replaceBase,
+        out StitchedTileSet result,
+        out string? error)
+    {
+        result = default;
+        error = null;
+
+        if (overlay4 == null || overlay4.Length != 4)
+        {
+            error = $"Linear overlay mode requires exactly 4 tiles (got {overlay4?.Length ?? 0}).";
+            return false;
+        }
+
+        int w = overlay4[0].Width;
+        int h = overlay4[0].Height;
+        if (w <= 0 || h <= 0)
+        {
+            error = $"Linear overlay tile dimensions must be positive (got {w}x{h}).";
+            return false;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (overlay4[i] == null || overlay4[i].Width != w || overlay4[i].Height != h)
+            {
+                error = $"Linear overlay tile #{i} does not match expected {w}x{h} dimensions.";
+                return false;
+            }
+        }
+
+        RawBitmap? alignedBase = null;
+        if (!replaceBase)
+        {
+            if (baseTile == null)
+            {
+                error = "Linear overlay mode requires a base tile when replaceBase is false.";
+                return false;
+            }
+            alignedBase = ResampleNearestIfNeeded(baseTile, w, h);
+            if (alignedBase == null)
+            {
+                error = "Failed to align base tile dimensions for linear overlay stitching.";
+                return false;
+            }
+        }
+
+        var unique = new List<RawBitmap>(4);
+        var hashMap = new Dictionary<ulong, List<int>>(4);
+        var stateToUnique = new int[4];
+        int dedupCount = 0;
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (!replaceBase && overlay4[i].IsFullyTransparent())
+            {
+                stateToUnique[i] = StitchedTileSet.ReuseBaseIndex;
+                continue;
+            }
+
+            var pixels = new int[w * h];
+            if (replaceBase)
+            {
+                Array.Copy(overlay4[i].Pixels, pixels, pixels.Length);
+            }
+            else
+            {
+                Array.Copy(alignedBase!.Pixels, pixels, pixels.Length);
+                int[] ovPx = overlay4[i].Pixels;
+                for (int p = 0; p < pixels.Length; p++)
+                {
+                    pixels[p] = PixelBlender.BlendPixel(pixels[p], ovPx[p], blendMode);
+                }
+            }
+
+            var candidate = new RawBitmap(w, h, pixels);
+            stateToUnique[i] = InternUnique(candidate, unique, hashMap, ref dedupCount);
+        }
+
+        result = new StitchedTileSet(unique.ToArray(), stateToUnique, false, dedupCount);
+        return true;
+    }
+
     internal static RawBitmap? ResampleNearestIfNeeded(RawBitmap? src, int targetW, int targetH)
     {
         if (src == null || src.Width <= 0 || src.Height <= 0) return null;

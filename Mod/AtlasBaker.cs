@@ -440,14 +440,17 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                RawBitmap? baseBmp = rule.ReplaceBase ? null : LoadBaseTexture(baseAssetLoc, useCompositeLoader, bitmapCache, warn, rule.Source);
+                RawBitmap? baseBmp = rule.ReplaceBase ? null : LoadBaseTexture(baseAssetLoc, rule.BaseFallbacks, useCompositeLoader, bitmapCache, warn, rule.Source);
                 if (!CompactTileStitcher.StitchBorder(baseBmp, overlay4!, rule.BlendMode, rule.ReplaceBase, out var stitched, out var err))
                 {
                     warn($"[ConnectedTextures] Rule '{rule.Source}': {err}");
                     return false;
                 }
 
-                return UploadStitchedSet(stitched, baseSubId, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
+                RawBitmap? explicitBaseOverride = (!rule.ReplaceBase && rule.Base != null)
+                    ? CompactTileStitcher.ResampleNearestIfNeeded(baseBmp, overlay4![0].Width, overlay4[0].Height)
+                    : null;
+                return UploadStitchedSet(stitched, baseSubId, explicitBaseOverride, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
             }
 
             case ConnectedTextureMode.Compact:
@@ -463,7 +466,7 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                return UploadStitchedSet(stitched, baseSubId, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
+                return UploadStitchedSet(stitched, baseSubId, null, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
             }
 
             case ConnectedTextureMode.Overlay:
@@ -473,7 +476,7 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                RawBitmap? baseBmp = LoadBaseTexture(baseAssetLoc, useCompositeLoader, bitmapCache, warn, rule.Source);
+                RawBitmap? baseBmp = LoadBaseTexture(baseAssetLoc, rule.BaseFallbacks, useCompositeLoader, bitmapCache, warn, rule.Source);
                 if (baseBmp == null) return false;
 
                 if (!CompactTileStitcher.StitchOverlay(baseBmp, ovTiles!, rule.BlendMode, out var stitched, out var err))
@@ -482,7 +485,37 @@ internal sealed class AtlasBaker
                     return false;
                 }
 
-                return UploadStitchedSet(stitched, baseSubId, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
+                RawBitmap? explicitBaseOverride = rule.Base != null
+                    ? CompactTileStitcher.ResampleNearestIfNeeded(baseBmp, ovTiles![0].Width, ovTiles[0].Height)
+                    : null;
+                return UploadStitchedSet(stitched, baseSubId, explicitBaseOverride, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
+            }
+
+            case ConnectedTextureMode.Horizontal:
+            case ConnectedTextureMode.Vertical:
+            case ConnectedTextureMode.Pillar:
+            {
+                if (!string.IsNullOrWhiteSpace(rule.Overlay))
+                {
+                    if (!TryLoadSourceTiles(rule.Overlay, null, rule.Mode, rule.TileOrder, 0, 0, bitmapCache, warn, rule.Source, out var overlay4))
+                    {
+                        return false;
+                    }
+
+                    RawBitmap? baseBmp = rule.ReplaceBase ? null : LoadBaseTexture(baseAssetLoc, rule.BaseFallbacks, useCompositeLoader, bitmapCache, warn, rule.Source);
+                    if (!CompactTileStitcher.StitchLinearOverlay(baseBmp, overlay4!, rule.BlendMode, rule.ReplaceBase, out var stitched, out var err))
+                    {
+                        warn($"[ConnectedTextures] Rule '{rule.Source}': {err}");
+                        return false;
+                    }
+
+                    RawBitmap? explicitBaseOverride = (!rule.ReplaceBase && rule.Base != null)
+                        ? CompactTileStitcher.ResampleNearestIfNeeded(baseBmp, overlay4![0].Width, overlay4[0].Height)
+                        : null;
+                    return UploadStitchedSet(stitched, baseSubId, explicitBaseOverride, insertBitmap, warn, rule.Source, out tileSubIds, out collapsedTo16, out localDedup);
+                }
+
+                goto default;
             }
 
             case ConnectedTextureMode.Top:
@@ -528,9 +561,10 @@ internal sealed class AtlasBaker
         }
     }
 
-    private static bool UploadStitchedSet(
+    internal static bool UploadStitchedSet(
         StitchedTileSet stitched,
         int baseSubId,
+        RawBitmap? explicitBaseOverride,
         System.Func<RawBitmap, int> insertBitmap,
         Action<string> warn,
         string source,
@@ -554,11 +588,32 @@ internal sealed class AtlasBaker
             uniqueSubIds[i] = id;
         }
 
+        int resolvedBaseReuseSubId = baseSubId;
+        bool uploadedBaseOverride = false;
+
         var result = new int[stitched.StateToUniqueIndex.Length];
         for (int i = 0; i < result.Length; i++)
         {
             int uIdx = stitched.StateToUniqueIndex[i];
-            result[i] = uIdx == StitchedTileSet.ReuseBaseIndex ? baseSubId : uniqueSubIds[uIdx];
+            if (uIdx == StitchedTileSet.ReuseBaseIndex)
+            {
+                if (explicitBaseOverride != null && !uploadedBaseOverride)
+                {
+                    int cleanId = insertBitmap(explicitBaseOverride);
+                    if (cleanId < 0)
+                    {
+                        warn($"[ConnectedTextures] Rule '{source}': atlas allocation failed while uploading clean base override.");
+                        return false;
+                    }
+                    resolvedBaseReuseSubId = cleanId;
+                    uploadedBaseOverride = true;
+                }
+                result[i] = resolvedBaseReuseSubId;
+            }
+            else
+            {
+                result[i] = uniqueSubIds[uIdx];
+            }
         }
 
         tileSubIds = result;
@@ -662,8 +717,42 @@ internal sealed class AtlasBaker
         return true;
     }
 
-    private RawBitmap? LoadBaseTexture(AssetLocation? rawLoc, bool useCompositeLoader, Dictionary<string, RawBitmap?> cache, Action<string> warn, string source)
+    private RawBitmap? LoadBaseTexture(
+        AssetLocation? rawLoc,
+        string[]? baseFallbacks,
+        bool useCompositeLoader,
+        Dictionary<string, RawBitmap?> cache,
+        Action<string> warn,
+        string source)
     {
+        if (baseFallbacks != null && baseFallbacks.Length > 0)
+        {
+            for (int i = 0; i < baseFallbacks.Length; i++)
+            {
+                AssetLocation candLoc = NormalizeTextureLocation(new AssetLocation(baseFallbacks[i]), withExtension: true);
+                string key = candLoc.ToString();
+                if (cache.TryGetValue(key, out var cached))
+                {
+                    if (cached != null) return cached;
+                    continue;
+                }
+
+                IAsset? asset = capi.Assets.TryGet(candLoc);
+                if (asset != null)
+                {
+                    RawBitmap? decoded = DecodeAsset(asset, cache, warn, source);
+                    if (decoded != null) return decoded;
+                }
+                else
+                {
+                    cache[key] = null;
+                }
+            }
+
+            warn($"[ConnectedTextures] Rule '{source}': none of the base texture candidates [{string.Join(", ", baseFallbacks)}] were found.");
+            return null;
+        }
+
         if (rawLoc == null)
         {
             warn($"[ConnectedTextures] Rule '{source}': base texture location is null.");
@@ -907,9 +996,35 @@ internal sealed class AtlasBaker
 
     private static string BuildTileSetCacheKey(ConnectedTextureRuleSpec rule, AssetLocation? baseLoc, int baseSubId)
     {
-        string basePart = rule.Mode == ConnectedTextureMode.Border || rule.Mode == ConnectedTextureMode.Overlay
-            ? (rule.ReplaceBase ? "transparent" : $"{baseLoc}@{baseSubId}")
-            : "nobase";
+        bool usesBase = rule.Mode == ConnectedTextureMode.Border
+            || rule.Mode == ConnectedTextureMode.Overlay
+            || (!string.IsNullOrWhiteSpace(rule.Overlay)
+                && (rule.Mode == ConnectedTextureMode.Horizontal
+                    || rule.Mode == ConnectedTextureMode.Vertical
+                    || rule.Mode == ConnectedTextureMode.Pillar));
+
+        string basePart;
+        if (!usesBase)
+        {
+            basePart = "nobase";
+        }
+        else if (rule.ReplaceBase)
+        {
+            basePart = "transparent";
+        }
+        else if (rule.BaseFallbacks != null && rule.BaseFallbacks.Length > 0)
+        {
+            basePart = "fallbacks:" + string.Join("|", rule.BaseFallbacks);
+        }
+        else if (rule.Base != null)
+        {
+            basePart = "override:" + rule.Base;
+        }
+        else
+        {
+            basePart = $"{baseLoc}@{baseSubId}";
+        }
+
         string tilesPart = rule.TileList != null ? string.Join(",", rule.TileList) : (rule.Tiles ?? rule.Overlay ?? rule.Tile ?? "");
         return $"{rule.Mode}|{rule.TileOrder}|{rule.BlendMode}|{rule.ReplaceBase}|{rule.RepeatWidth}x{rule.RepeatHeight}|{basePart}|{tilesPart}";
     }
