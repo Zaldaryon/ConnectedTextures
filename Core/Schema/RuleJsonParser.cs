@@ -371,7 +371,7 @@ internal static class RuleJsonParser
             weights = new int[weightArr.Count];
             for (int i = 0; i < weightArr.Count; i++)
             {
-                weights[i] = Math.Max(0, weightArr[i].Value<int>());
+                weights[i] = System.Math.Max(0, weightArr[i].Value<int>());
             }
         }
 
