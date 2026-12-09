@@ -63,7 +63,7 @@ public class ConnectedTexturesModSystem : ModSystem
 
     private void OnVanillaReloadTextures()
     {
-        RebuildRuntime();
+        RebuildRuntime(reloadConfigFromDisk: true);
     }
 
     internal void OnBlockAtlasPopulatePostfix(BlockTextureAtlasManager atlasManager)

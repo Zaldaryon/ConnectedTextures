@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Preserved existing `ConnectedTexturesConfig.json` files that deserialize to `null` (empty or `null` JSON) with a warning instead of overwriting them on startup.
+- Fixed `.ctm inspect` UV rotation estimation for non-boundary and rotated JSON faces (such as `slab-down` top faces and vertical glass slabs) by falling back to packed vertex normals when `XyzFaces` is `0`.
+- Reloaded `ConnectedTexturesConfig.json` from disk on vanilla `/reload textures` events as well as `.ctm reload`.
+- Made explicit `BaseFallbacks` handling and linear overlay cache keys consistent for C# API callers.
+
 ## 0.2.0
 
 ### Built-in vanilla connected textures pack

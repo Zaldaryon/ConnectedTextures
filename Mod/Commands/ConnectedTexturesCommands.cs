@@ -177,6 +177,11 @@ internal static class ConnectedTexturesCommands
         }
 
         MeshData? mesh = game.TesselatorManager.GetDefaultBlockMesh(block);
+        return EstimateInspectUvRotationFromMesh(mesh, worldFace);
+    }
+
+    internal static int EstimateInspectUvRotationFromMesh(MeshData? mesh, int worldFace)
+    {
         if (mesh == null || mesh.xyz == null || mesh.Uv == null || mesh.XyzFaces == null || mesh.XyzFacesCount <= 0)
         {
             return 0;
@@ -190,14 +195,42 @@ internal static class ConnectedTexturesCommands
 
         int faceCount = System.Math.Min(mesh.XyzFacesCount, mesh.XyzFaces.Length);
         int targetFlag = worldFace + 1;
+        float[]? normalScratch = null;
+
         for (int f = 0; f < faceCount; f++)
         {
-            if (mesh.XyzFaces[f] == targetFlag && FaceTangentTable.TryMatchUvRotationFromQuad(worldFace, mesh.xyz, mesh.Uv, f, vpf, null, out int rot))
+            int meshFaceFlag = mesh.XyzFaces[f];
+            bool matchesFace = meshFaceFlag == targetFlag;
+
+            // Non-boundary and rotated faces (such as slab-down top faces or vertical glass slabs)
+            // have XyzFaces[f] == 0; infer their cardinal face from packed vertex normals just like ConnectedJsonHooks.
+            if (!matchesFace && meshFaceFlag == 0 && mesh.Flags != null)
+            {
+                int flagIdx = f * vpf;
+                if ((uint)flagIdx < (uint)mesh.Flags.Length)
+                {
+                    normalScratch ??= new float[3];
+                    VertexFlags.UnpackNormal(mesh.Flags[flagIdx], normalScratch);
+                    matchesFace = InferFaceFromNormal(normalScratch[0], normalScratch[1], normalScratch[2]) == worldFace;
+                }
+            }
+
+            if (matchesFace && FaceTangentTable.TryMatchUvRotationFromQuad(worldFace, mesh.xyz, mesh.Uv, f, vpf, null, out int rot))
             {
                 return rot;
             }
         }
 
         return 0;
+    }
+
+    private static int InferFaceFromNormal(float nx, float ny, float nz)
+    {
+        float ax = System.Math.Abs(nx);
+        float ay = System.Math.Abs(ny);
+        float az = System.Math.Abs(nz);
+        if (ay >= ax && ay >= az) return ny >= 0f ? Vintagestory.API.MathTools.BlockFacing.UP.Index : Vintagestory.API.MathTools.BlockFacing.DOWN.Index;
+        if (ax >= az) return nx >= 0f ? Vintagestory.API.MathTools.BlockFacing.EAST.Index : Vintagestory.API.MathTools.BlockFacing.WEST.Index;
+        return nz >= 0f ? Vintagestory.API.MathTools.BlockFacing.SOUTH.Index : Vintagestory.API.MathTools.BlockFacing.NORTH.Index;
     }
 }

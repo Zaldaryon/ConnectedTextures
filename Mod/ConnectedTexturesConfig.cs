@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using ConnectedTextures.Api;
 using Vintagestory.API.Client;
+using Vintagestory.API.Config;
 
 namespace ConnectedTextures.Mod;
 
@@ -31,18 +33,21 @@ public sealed class ConnectedTexturesConfig
 
     internal static ConnectedTexturesConfig LoadOrCreate(ICoreClientAPI capi)
     {
+        string fullPath = Path.Combine(GamePaths.ModConfig, FileName);
         try
         {
             ConnectedTexturesConfig? loaded = capi.LoadModConfig<ConnectedTexturesConfig>(FileName);
-            if (loaded != null)
-            {
-                loaded.EnsureValid();
-                return loaded;
-            }
+            ConnectedTexturesConfig resolved = ResolveLoadedConfig(
+                loaded,
+                File.Exists(fullPath),
+                msg => capi.Logger.Warning(msg),
+                out bool shouldCreateFile);
 
-            var created = new ConnectedTexturesConfig();
-            SaveSafe(capi, created);
-            return created;
+            if (shouldCreateFile)
+            {
+                SaveSafe(capi, resolved);
+            }
+            return resolved;
         }
         catch (Exception ex)
         {
@@ -50,6 +55,30 @@ public sealed class ConnectedTexturesConfig
             capi.Logger.Warning("[ConnectedTextures] Failed to load {0}: {1}. Using default settings without overwriting the file.", FileName, ex.Message);
             return new ConnectedTexturesConfig();
         }
+    }
+
+    internal static ConnectedTexturesConfig ResolveLoadedConfig(
+        ConnectedTexturesConfig? loaded,
+        bool fileExistsOnDisk,
+        Action<string> warn,
+        out bool shouldCreateFile)
+    {
+        if (loaded != null)
+        {
+            loaded.EnsureValid();
+            shouldCreateFile = false;
+            return loaded;
+        }
+
+        if (fileExistsOnDisk)
+        {
+            warn($"[ConnectedTextures] {FileName} exists on disk but deserialized to null (empty or null JSON). Using default settings without overwriting the file.");
+            shouldCreateFile = false;
+            return new ConnectedTexturesConfig();
+        }
+
+        shouldCreateFile = true;
+        return new ConnectedTexturesConfig();
     }
 
     internal static void SaveSafe(ICoreClientAPI capi, ConnectedTexturesConfig config)

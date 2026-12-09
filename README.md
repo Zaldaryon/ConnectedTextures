@@ -33,7 +33,7 @@ Built-in rules run at `priority: 25`, so any third-party texture pack (default `
 
 ## Installation
 
-Download `ConnectedTextures-0.2.0.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
+Download `ConnectedTextures-0.2.1.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
 
 ## Quick start for mod and pack authors
 
