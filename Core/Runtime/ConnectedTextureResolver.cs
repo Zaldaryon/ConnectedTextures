@@ -1,6 +1,8 @@
+using System;
 using System.Runtime.CompilerServices;
 using ConnectedTextures.Api;
 using ConnectedTextures.Core.Math;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
@@ -56,7 +58,8 @@ internal static class ConnectedTextureResolver
         int posY,
         int posZ,
         int uvRotationSteps,
-        out int resolvedSubId)
+        out int resolvedSubId,
+        FaceExtraConnection extraConn = default)
     {
         resolvedSubId = sourceTextureSubId;
         int blockId = block.BlockId;
@@ -78,7 +81,219 @@ internal static class ConnectedTextureResolver
             return false;
         }
 
-        return EvaluateExt(rule, block, worldFace, chunkBlocksExt, extIndex3d, posX, posY, posZ, uvRotationSteps, out resolvedSubId, out _, out _);
+        return EvaluateExt(rule, block, worldFace, chunkBlocksExt, extIndex3d, posX, posY, posZ, uvRotationSteps, snapshot.FaceFootprints, extraConn, out resolvedSubId, out _, out _);
+    }
+
+    /// <summary>
+    /// Computes face bits to cull on MergeMaterial JSON blocks (such as glass slabs or mixed
+    /// full-glass/slab junctions) where a connected front neighbor's opposite face is flush with
+    /// and completely covers self's face footprint. Zero allocations.
+    /// </summary>
+    internal static int ComputeInternalMergeCullMask(
+        CompiledBlockEntry entry,
+        Block self,
+        Block[]? chunkBlocksExt,
+        int extIndex3d,
+        int drawFaceFlags,
+        uint[]? faceFootprints = null)
+    {
+        Span<FaceClipSpec> unusedClips = stackalloc FaceClipSpec[6];
+        return ComputeInternalMergeCullAndClips(entry, self, chunkBlocksExt, extIndex3d, drawFaceFlags, faceFootprints, unusedClips, out _);
+    }
+
+    /// <summary>
+    /// Computes both full internal face culling (returned bitmask) and 1-axis partial face clips
+    /// (written into clipsOut / clipMask) for MergeMaterial JSON blocks. Zero allocations.
+    /// </summary>
+    internal static int ComputeInternalMergeCullAndClips(
+        CompiledBlockEntry entry,
+        Block self,
+        Block[]? chunkBlocksExt,
+        int extIndex3d,
+        int drawFaceFlags,
+        uint[]? faceFootprints,
+        Span<FaceClipSpec> clipsOut,
+        out int clipMask)
+    {
+        clipMask = 0;
+        if (chunkBlocksExt == null || self.FaceCullMode != EnumFaceCullMode.MergeMaterial || drawFaceFlags == 0)
+        {
+            return 0;
+        }
+
+        int cullMask = 0;
+        CompiledFaceRule[] rules = entry.Rules;
+        int selfBase = self.BlockId * 6;
+        bool hasFootprints = faceFootprints != null && (uint)(selfBase + 5) < (uint)faceFootprints.Length;
+
+        for (int face = 0; face < 6; face++)
+        {
+            int bit = 1 << face;
+            if ((drawFaceFlags & bit) == 0)
+            {
+                continue;
+            }
+
+            BlockFacing facing = BlockFacing.ALLFACES[face];
+            int opposite = facing.Opposite.Index;
+
+            if (!hasFootprints && (self.SideSolid[face] || self.SideSolid[opposite]))
+            {
+                continue;
+            }
+
+            int nIdx = extIndex3d + FaceTangentTable.GetFrontExtOffset(face);
+            if ((uint)nIdx >= (uint)chunkBlocksExt.Length)
+            {
+                continue;
+            }
+
+            Block? neighbor = chunkBlocksExt[nIdx];
+            if (neighbor == null || neighbor.BlockId == 0)
+            {
+                continue;
+            }
+
+            bool fullCull = true;
+            bool partialClip = false;
+            int clipAxis = 0;
+            float keepMin = 0f;
+            float keepMax = 1f;
+
+            if (hasFootprints)
+            {
+                int nBase = neighbor.BlockId * 6;
+                if ((uint)(nBase + 5) >= (uint)faceFootprints!.Length)
+                {
+                    continue;
+                }
+
+                uint selfFp = faceFootprints[selfBase + face];
+                uint neighborOppFp = faceFootprints[nBase + opposite];
+
+                if (!BlockFaceFootprint.DoesNeighborCoverInternalFace(selfFp, neighborOppFp, face))
+                {
+                    fullCull = false;
+                    if (clipsOut.Length >= 6 && BlockFaceFootprint.TryComputePartialFaceClip(
+                            selfFp, neighborOppFp, face, out clipAxis, out keepMin, out keepMax))
+                    {
+                        partialClip = true;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                }
+            }
+
+            for (int r = 0; r < rules.Length; r++)
+            {
+                CompiledFaceRule rule = rules[r];
+                if ((rule.FaceMask & bit) == 0) continue;
+                if (MatchesPredicate(rule, self, neighbor, facing))
+                {
+                    if (fullCull)
+                    {
+                        cullMask |= bit;
+                    }
+                    else if (partialClip)
+                    {
+                        clipsOut[face] = new FaceClipSpec { Axis = clipAxis, KeepMin = keepMin, KeepMax = keepMax };
+                        clipMask |= bit;
+                    }
+                    break;
+                }
+            }
+        }
+
+        return cullMask;
+    }
+
+    /// <summary>
+    /// Detects half-edge L-corner/T-junction overlaps on horizontal caps (UP/DOWN) of partial slabs
+    /// so QuadClipper can split the cap into an overlapping half (border open) and exposed half (border closed).
+    /// Zero allocations.
+    /// </summary>
+    internal static int ComputeCapHalfEdgeSplits(
+        CompiledBlockEntry entry,
+        Block self,
+        Block[]? chunkBlocksExt,
+        int extIndex3d,
+        int drawFaceFlags,
+        uint[]? faceFootprints,
+        Span<FaceSplitSpec> splitsOut)
+    {
+        if (chunkBlocksExt == null || faceFootprints == null || drawFaceFlags == 0 || splitsOut.Length < 6)
+        {
+            return 0;
+        }
+
+        int selfBase = self.BlockId * 6;
+        if ((uint)(selfBase + 5) >= (uint)faceFootprints.Length)
+        {
+            return 0;
+        }
+
+        int splitMask = 0;
+        CompiledFaceRule[] rules = entry.Rules;
+
+        for (int face = 4; face <= 5; face++)
+        {
+            int bit = 1 << face;
+            if ((drawFaceFlags & bit) == 0) continue;
+
+            uint selfFp = faceFootprints[selfBase + face];
+            if ((selfFp & BlockFaceFootprint.FullFaceBit) != 0) continue;
+
+            BlockFacing facing = BlockFacing.ALLFACES[face];
+            bool found = false;
+
+            for (int d = 0; d < 4 && !found; d++)
+            {
+                int dx = d == 1 ? 1 : (d == 3 ? -1 : 0);
+                int dz = d == 0 ? -1 : (d == 2 ? 1 : 0);
+                int nIdx = extIndex3d + dz * FaceTangentTable.ExtChunkSize + dx;
+                if ((uint)nIdx >= (uint)chunkBlocksExt.Length) continue;
+
+                Block? neighbor = chunkBlocksExt[nIdx];
+                if (neighbor == null || neighbor.BlockId == 0) continue;
+
+                int nBase = neighbor.BlockId * 6;
+                if ((uint)(nBase + 5) >= (uint)faceFootprints.Length) continue;
+
+                if (!BlockFaceFootprint.TryComputePartialEdgeOverlap(
+                        selfFp, faceFootprints[nBase + face], face, dx, 0, dz,
+                        out int splitAxis, out float ovMin, out float ovMax, out float exMin, out float exMax))
+                {
+                    continue;
+                }
+
+                for (int r = 0; r < rules.Length; r++)
+                {
+                    CompiledFaceRule rule = rules[r];
+                    if ((rule.FaceMask & bit) == 0) continue;
+                    if (MatchesPredicate(rule, self, neighbor, facing))
+                    {
+                        splitsOut[face] = new FaceSplitSpec
+                        {
+                            Axis = splitAxis,
+                            OverlapMin = ovMin,
+                            OverlapMax = ovMax,
+                            ExposedMin = exMin,
+                            ExposedMax = exMax,
+                            DirDx = (sbyte)dx,
+                            DirDy = 0,
+                            DirDz = (sbyte)dz
+                        };
+                        splitMask |= bit;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return splitMask;
     }
 
     internal static bool TryResolveFromAccessor(
@@ -111,7 +326,7 @@ internal static class ConnectedTextureResolver
             return false;
         }
 
-        return EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, uvRotationSteps, out resolvedSubId, out _, out _);
+        return EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, uvRotationSteps, snapshot.FaceFootprints, out resolvedSubId, out _, out _);
     }
 
     internal static bool TryInspectFromAccessor(
@@ -144,7 +359,7 @@ internal static class ConnectedTextureResolver
             return false;
         }
 
-        if (EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, uvRotationSteps, out int subId, out byte mask, out int tileIdx))
+        if (EvaluateAccessor(rule, block, worldFace, accessor, pos.X, pos.Y, pos.Z, pos.dimension, uvRotationSteps, snapshot.FaceFootprints, out int subId, out byte mask, out int tileIdx))
         {
             result = new FaceInspectionResult(rule, mask, tileIdx, subId);
             return true;
@@ -188,6 +403,8 @@ internal static class ConnectedTextureResolver
         int posY,
         int posZ,
         int uvRot,
+        uint[]? faceFootprints,
+        FaceExtraConnection extraConn,
         out int resolvedSubId,
         out byte maskOut,
         out int tileIndexOut)
@@ -233,8 +450,8 @@ internal static class ConnectedTextureResolver
             {
                 int[] offs = FaceTangentTable.GetNeighborExtOffsets(worldFace, uvRot);
                 int front = FaceTangentTable.GetFrontExtOffset(worldFace);
-                bool e = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[1], front, false);
-                bool w = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[3], front, false);
+                bool e = CheckNeighborExt(rule, self, worldFace, uvRot, 1, ext, extIdx, offs[1], front, false, faceFootprints);
+                bool w = CheckNeighborExt(rule, self, worldFace, uvRot, 3, ext, extIdx, offs[3], front, false, faceFootprints);
                 maskOut = (byte)((e ? MaskLookupTables.BitE : 0) | (w ? MaskLookupTables.BitW : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(w, e);
                 resolvedSubId = tiles[tileIndexOut];
@@ -245,8 +462,8 @@ internal static class ConnectedTextureResolver
             {
                 int[] offs = FaceTangentTable.GetNeighborExtOffsets(worldFace, uvRot);
                 int front = FaceTangentTable.GetFrontExtOffset(worldFace);
-                bool n = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[0], front, false);
-                bool s = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[2], front, false);
+                bool n = CheckNeighborExt(rule, self, worldFace, uvRot, 0, ext, extIdx, offs[0], front, false, faceFootprints);
+                bool s = CheckNeighborExt(rule, self, worldFace, uvRot, 2, ext, extIdx, offs[2], front, false, faceFootprints);
                 maskOut = (byte)((n ? MaskLookupTables.BitN : 0) | (s ? MaskLookupTables.BitS : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(n, s);
                 resolvedSubId = tiles[tileIndexOut];
@@ -258,8 +475,8 @@ internal static class ConnectedTextureResolver
                 int axisRot = (uvRot + FaceTangentTable.GetPillarAxisUvRotation(worldFace, rule.PillarAxis)) & 3;
                 int[] offs = FaceTangentTable.GetNeighborExtOffsets(worldFace, axisRot);
                 int front = FaceTangentTable.GetFrontExtOffset(worldFace);
-                bool n = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[0], front, false);
-                bool s = CheckNeighborExt(rule, self, worldFace, ext, extIdx, offs[2], front, false);
+                bool n = CheckNeighborExt(rule, self, worldFace, axisRot, 0, ext, extIdx, offs[0], front, false, faceFootprints);
+                bool s = CheckNeighborExt(rule, self, worldFace, axisRot, 2, ext, extIdx, offs[2], front, false, faceFootprints);
                 maskOut = (byte)((n ? MaskLookupTables.BitN : 0) | (s ? MaskLookupTables.BitS : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(n, s);
                 resolvedSubId = tiles[tileIndexOut];
@@ -272,7 +489,11 @@ internal static class ConnectedTextureResolver
             {
                 int[] offs = FaceTangentTable.GetNeighborExtOffsets(worldFace, uvRot);
                 int front = FaceTangentTable.GetFrontExtOffset(worldFace);
-                int m4 = ComputeCardinalMaskExt(rule, self, worldFace, ext, extIdx, offs, front, false);
+                int m4 = ComputeCardinalMaskExt(rule, self, worldFace, uvRot, ext, extIdx, offs, front, false, faceFootprints);
+                if (extraConn.HasExtra)
+                {
+                    m4 |= ResolveExtraCardinalBit(worldFace, uvRot, extraConn);
+                }
                 maskOut = (byte)m4;
                 tileIndexOut = rule.Mode switch
                 {
@@ -290,15 +511,16 @@ internal static class ConnectedTextureResolver
             {
                 int[] offs = FaceTangentTable.GetNeighborExtOffsets(worldFace, uvRot);
                 int front = FaceTangentTable.GetFrontExtOffset(worldFace);
+                int extraBit = extraConn.HasExtra ? ResolveExtraCardinalBit(worldFace, uvRot, extraConn) : 0;
                 if (rule.CollapsedTo16)
                 {
-                    int m4 = ComputeCardinalMaskExt(rule, self, worldFace, ext, extIdx, offs, front, false);
+                    int m4 = ComputeCardinalMaskExt(rule, self, worldFace, uvRot, ext, extIdx, offs, front, false, faceFootprints) | extraBit;
                     maskOut = (byte)m4;
                     tileIndexOut = m4;
                     resolvedSubId = tiles[tileIndexOut];
                     return true;
                 }
-                int m8 = ComputeFullMaskExt(rule, self, worldFace, ext, extIdx, offs, front, false);
+                int m8 = ComputeFullMaskExt(rule, self, worldFace, uvRot, ext, extIdx, offs, front, false, faceFootprints) | extraBit;
                 maskOut = (byte)m8;
                 tileIndexOut = MaskLookupTables.Mask256ToTile47[m8];
                 resolvedSubId = tiles[tileIndexOut];
@@ -332,6 +554,7 @@ internal static class ConnectedTextureResolver
         int posZ,
         int dim,
         int uvRot,
+        uint[]? faceFootprints,
         out int resolvedSubId,
         out byte maskOut,
         out int tileIndexOut)
@@ -375,8 +598,8 @@ internal static class ConnectedTextureResolver
 
             case ConnectedTextureMode.Horizontal:
             {
-                bool e = CheckNeighborAccessor(rule, self, worldFace, uvRot, 1, accessor, tmp, posX, posY, posZ, false);
-                bool w = CheckNeighborAccessor(rule, self, worldFace, uvRot, 3, accessor, tmp, posX, posY, posZ, false);
+                bool e = CheckNeighborAccessor(rule, self, worldFace, uvRot, 1, accessor, tmp, posX, posY, posZ, false, faceFootprints);
+                bool w = CheckNeighborAccessor(rule, self, worldFace, uvRot, 3, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                 maskOut = (byte)((e ? MaskLookupTables.BitE : 0) | (w ? MaskLookupTables.BitW : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(w, e);
                 resolvedSubId = tiles[tileIndexOut];
@@ -385,8 +608,8 @@ internal static class ConnectedTextureResolver
 
             case ConnectedTextureMode.Vertical:
             {
-                bool n = CheckNeighborAccessor(rule, self, worldFace, uvRot, 0, accessor, tmp, posX, posY, posZ, false);
-                bool s = CheckNeighborAccessor(rule, self, worldFace, uvRot, 2, accessor, tmp, posX, posY, posZ, false);
+                bool n = CheckNeighborAccessor(rule, self, worldFace, uvRot, 0, accessor, tmp, posX, posY, posZ, false, faceFootprints);
+                bool s = CheckNeighborAccessor(rule, self, worldFace, uvRot, 2, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                 maskOut = (byte)((n ? MaskLookupTables.BitN : 0) | (s ? MaskLookupTables.BitS : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(n, s);
                 resolvedSubId = tiles[tileIndexOut];
@@ -396,8 +619,8 @@ internal static class ConnectedTextureResolver
             case ConnectedTextureMode.Pillar:
             {
                 int axisRot = (uvRot + FaceTangentTable.GetPillarAxisUvRotation(worldFace, rule.PillarAxis)) & 3;
-                bool n = CheckNeighborAccessor(rule, self, worldFace, axisRot, 0, accessor, tmp, posX, posY, posZ, false);
-                bool s = CheckNeighborAccessor(rule, self, worldFace, axisRot, 2, accessor, tmp, posX, posY, posZ, false);
+                bool n = CheckNeighborAccessor(rule, self, worldFace, axisRot, 0, accessor, tmp, posX, posY, posZ, false, faceFootprints);
+                bool s = CheckNeighborAccessor(rule, self, worldFace, axisRot, 2, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                 maskOut = (byte)((n ? MaskLookupTables.BitN : 0) | (s ? MaskLookupTables.BitS : 0));
                 tileIndexOut = MaskLookupTables.MapLinear4(n, s);
                 resolvedSubId = tiles[tileIndexOut];
@@ -408,7 +631,7 @@ internal static class ConnectedTextureResolver
             case ConnectedTextureMode.HorizontalVertical:
             case ConnectedTextureMode.VerticalHorizontal:
             {
-                int m4 = ComputeCardinalMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false);
+                int m4 = ComputeCardinalMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                 maskOut = (byte)m4;
                 tileIndexOut = rule.Mode switch
                 {
@@ -426,13 +649,13 @@ internal static class ConnectedTextureResolver
             {
                 if (rule.CollapsedTo16)
                 {
-                    int m4 = ComputeCardinalMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false);
+                    int m4 = ComputeCardinalMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                     maskOut = (byte)m4;
                     tileIndexOut = m4;
                     resolvedSubId = tiles[tileIndexOut];
                     return true;
                 }
-                int m8 = ComputeFullMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false);
+                int m8 = ComputeFullMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, false, faceFootprints);
                 maskOut = (byte)m8;
                 tileIndexOut = MaskLookupTables.Mask256ToTile47[m8];
                 resolvedSubId = tiles[tileIndexOut];
@@ -441,7 +664,7 @@ internal static class ConnectedTextureResolver
 
             case ConnectedTextureMode.Overlay:
             {
-                int srcMask = ComputeFullMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, true);
+                int srcMask = ComputeFullMaskAccessor(rule, self, worldFace, uvRot, accessor, tmp, posX, posY, posZ, true, faceFootprints);
                 maskOut = (byte)srcMask;
                 byte dualIdx = MaskLookupTables.Mask256ToTile47[(~srcMask) & 0xFF];
                 tileIndexOut = dualIdx == MaskLookupTables.FullInteriorTile47 ? 0 : (dualIdx == 0 ? MaskLookupTables.FullInteriorTile47 : dualIdx);
@@ -455,28 +678,28 @@ internal static class ConnectedTextureResolver
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int ComputeCardinalMaskExt(CompiledFaceRule rule, Block self, int face, Block[] ext, int extIdx, int[] offs, int front, bool overlay)
+    private static int ComputeCardinalMaskExt(CompiledFaceRule rule, Block self, int face, int uvRot, Block[] ext, int extIdx, int[] offs, int front, bool overlay, uint[]? faceFootprints)
     {
         int m = 0;
-        if (CheckNeighborExt(rule, self, face, ext, extIdx, offs[0], front, overlay)) m |= MaskLookupTables.BitN;
-        if (CheckNeighborExt(rule, self, face, ext, extIdx, offs[1], front, overlay)) m |= MaskLookupTables.BitE;
-        if (CheckNeighborExt(rule, self, face, ext, extIdx, offs[2], front, overlay)) m |= MaskLookupTables.BitS;
-        if (CheckNeighborExt(rule, self, face, ext, extIdx, offs[3], front, overlay)) m |= MaskLookupTables.BitW;
+        if (CheckNeighborExt(rule, self, face, uvRot, 0, ext, extIdx, offs[0], front, overlay, faceFootprints)) m |= MaskLookupTables.BitN;
+        if (CheckNeighborExt(rule, self, face, uvRot, 1, ext, extIdx, offs[1], front, overlay, faceFootprints)) m |= MaskLookupTables.BitE;
+        if (CheckNeighborExt(rule, self, face, uvRot, 2, ext, extIdx, offs[2], front, overlay, faceFootprints)) m |= MaskLookupTables.BitS;
+        if (CheckNeighborExt(rule, self, face, uvRot, 3, ext, extIdx, offs[3], front, overlay, faceFootprints)) m |= MaskLookupTables.BitW;
         return m;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int ComputeFullMaskExt(CompiledFaceRule rule, Block self, int face, Block[] ext, int extIdx, int[] offs, int front, bool overlay)
+    private static int ComputeFullMaskExt(CompiledFaceRule rule, Block self, int face, int uvRot, Block[] ext, int extIdx, int[] offs, int front, bool overlay, uint[]? faceFootprints)
     {
-        int m = ComputeCardinalMaskExt(rule, self, face, ext, extIdx, offs, front, overlay);
+        int m = ComputeCardinalMaskExt(rule, self, face, uvRot, ext, extIdx, offs, front, overlay, faceFootprints);
         if ((m & (MaskLookupTables.BitN | MaskLookupTables.BitE)) == (MaskLookupTables.BitN | MaskLookupTables.BitE)
-            && CheckNeighborExt(rule, self, face, ext, extIdx, offs[4], front, overlay)) m |= MaskLookupTables.BitNE;
+            && CheckNeighborExt(rule, self, face, uvRot, 4, ext, extIdx, offs[4], front, overlay, faceFootprints)) m |= MaskLookupTables.BitNE;
         if ((m & (MaskLookupTables.BitS | MaskLookupTables.BitE)) == (MaskLookupTables.BitS | MaskLookupTables.BitE)
-            && CheckNeighborExt(rule, self, face, ext, extIdx, offs[5], front, overlay)) m |= MaskLookupTables.BitSE;
+            && CheckNeighborExt(rule, self, face, uvRot, 5, ext, extIdx, offs[5], front, overlay, faceFootprints)) m |= MaskLookupTables.BitSE;
         if ((m & (MaskLookupTables.BitS | MaskLookupTables.BitW)) == (MaskLookupTables.BitS | MaskLookupTables.BitW)
-            && CheckNeighborExt(rule, self, face, ext, extIdx, offs[6], front, overlay)) m |= MaskLookupTables.BitSW;
+            && CheckNeighborExt(rule, self, face, uvRot, 6, ext, extIdx, offs[6], front, overlay, faceFootprints)) m |= MaskLookupTables.BitSW;
         if ((m & (MaskLookupTables.BitN | MaskLookupTables.BitW)) == (MaskLookupTables.BitN | MaskLookupTables.BitW)
-            && CheckNeighborExt(rule, self, face, ext, extIdx, offs[7], front, overlay)) m |= MaskLookupTables.BitNW;
+            && CheckNeighborExt(rule, self, face, uvRot, 7, ext, extIdx, offs[7], front, overlay, faceFootprints)) m |= MaskLookupTables.BitNW;
         return m;
     }
 
@@ -514,7 +737,7 @@ internal static class ConnectedTextureResolver
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool CheckNeighborExt(CompiledFaceRule rule, Block self, int face, Block[] ext, int extIdx, int offset, int frontOffset, bool overlay)
+    private static bool CheckNeighborExt(CompiledFaceRule rule, Block self, int face, int uvRot, int dirIdx, Block[] ext, int extIdx, int offset, int frontOffset, bool overlay, uint[]? faceFootprints)
     {
         int nIdx = extIdx + offset;
         if ((uint)nIdx >= (uint)ext.Length) return false;
@@ -531,6 +754,11 @@ internal static class ConnectedTextureResolver
         BlockFacing facing = BlockFacing.ALLFACES[face];
         if (!MatchesPredicate(rule, self, neighbor, facing)) return false;
 
+        if (!CheckCoplanar(faceFootprints, self.BlockId, neighbor.BlockId, face, uvRot, dirIdx))
+        {
+            return false;
+        }
+
         if (rule.InnerSeams)
         {
             int fIdx = nIdx + frontOffset;
@@ -546,40 +774,40 @@ internal static class ConnectedTextureResolver
         return true;
     }
 
-    private static int ComputeCardinalMaskAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay)
+    private static int ComputeCardinalMaskAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay, uint[]? faceFootprints)
     {
         int m = 0;
-        if (CheckNeighborAccessor(rule, self, face, uvRot, 0, accessor, tmp, px, py, pz, overlay)) m |= MaskLookupTables.BitN;
-        if (CheckNeighborAccessor(rule, self, face, uvRot, 1, accessor, tmp, px, py, pz, overlay)) m |= MaskLookupTables.BitE;
-        if (CheckNeighborAccessor(rule, self, face, uvRot, 2, accessor, tmp, px, py, pz, overlay)) m |= MaskLookupTables.BitS;
-        if (CheckNeighborAccessor(rule, self, face, uvRot, 3, accessor, tmp, px, py, pz, overlay)) m |= MaskLookupTables.BitW;
+        if (CheckNeighborAccessor(rule, self, face, uvRot, 0, accessor, tmp, px, py, pz, overlay, faceFootprints)) m |= MaskLookupTables.BitN;
+        if (CheckNeighborAccessor(rule, self, face, uvRot, 1, accessor, tmp, px, py, pz, overlay, faceFootprints)) m |= MaskLookupTables.BitE;
+        if (CheckNeighborAccessor(rule, self, face, uvRot, 2, accessor, tmp, px, py, pz, overlay, faceFootprints)) m |= MaskLookupTables.BitS;
+        if (CheckNeighborAccessor(rule, self, face, uvRot, 3, accessor, tmp, px, py, pz, overlay, faceFootprints)) m |= MaskLookupTables.BitW;
         return m;
     }
 
-    private static int ComputeFullMaskAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay)
+    private static int ComputeFullMaskAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay, uint[]? faceFootprints)
     {
-        int m = ComputeCardinalMaskAccessor(rule, self, face, uvRot, accessor, tmp, px, py, pz, overlay);
+        int m = ComputeCardinalMaskAccessor(rule, self, face, uvRot, accessor, tmp, px, py, pz, overlay, faceFootprints);
         if (overlay)
         {
-            if (CheckNeighborAccessor(rule, self, face, uvRot, 4, accessor, tmp, px, py, pz, true)) m |= MaskLookupTables.BitNE;
-            if (CheckNeighborAccessor(rule, self, face, uvRot, 5, accessor, tmp, px, py, pz, true)) m |= MaskLookupTables.BitSE;
-            if (CheckNeighborAccessor(rule, self, face, uvRot, 6, accessor, tmp, px, py, pz, true)) m |= MaskLookupTables.BitSW;
-            if (CheckNeighborAccessor(rule, self, face, uvRot, 7, accessor, tmp, px, py, pz, true)) m |= MaskLookupTables.BitNW;
+            if (CheckNeighborAccessor(rule, self, face, uvRot, 4, accessor, tmp, px, py, pz, true, faceFootprints)) m |= MaskLookupTables.BitNE;
+            if (CheckNeighborAccessor(rule, self, face, uvRot, 5, accessor, tmp, px, py, pz, true, faceFootprints)) m |= MaskLookupTables.BitSE;
+            if (CheckNeighborAccessor(rule, self, face, uvRot, 6, accessor, tmp, px, py, pz, true, faceFootprints)) m |= MaskLookupTables.BitSW;
+            if (CheckNeighborAccessor(rule, self, face, uvRot, 7, accessor, tmp, px, py, pz, true, faceFootprints)) m |= MaskLookupTables.BitNW;
             return m;
         }
 
         if ((m & (MaskLookupTables.BitN | MaskLookupTables.BitE)) == (MaskLookupTables.BitN | MaskLookupTables.BitE)
-            && CheckNeighborAccessor(rule, self, face, uvRot, 4, accessor, tmp, px, py, pz, false)) m |= MaskLookupTables.BitNE;
+            && CheckNeighborAccessor(rule, self, face, uvRot, 4, accessor, tmp, px, py, pz, false, faceFootprints)) m |= MaskLookupTables.BitNE;
         if ((m & (MaskLookupTables.BitS | MaskLookupTables.BitE)) == (MaskLookupTables.BitS | MaskLookupTables.BitE)
-            && CheckNeighborAccessor(rule, self, face, uvRot, 5, accessor, tmp, px, py, pz, false)) m |= MaskLookupTables.BitSE;
+            && CheckNeighborAccessor(rule, self, face, uvRot, 5, accessor, tmp, px, py, pz, false, faceFootprints)) m |= MaskLookupTables.BitSE;
         if ((m & (MaskLookupTables.BitS | MaskLookupTables.BitW)) == (MaskLookupTables.BitS | MaskLookupTables.BitW)
-            && CheckNeighborAccessor(rule, self, face, uvRot, 6, accessor, tmp, px, py, pz, false)) m |= MaskLookupTables.BitSW;
+            && CheckNeighborAccessor(rule, self, face, uvRot, 6, accessor, tmp, px, py, pz, false, faceFootprints)) m |= MaskLookupTables.BitSW;
         if ((m & (MaskLookupTables.BitN | MaskLookupTables.BitW)) == (MaskLookupTables.BitN | MaskLookupTables.BitW)
-            && CheckNeighborAccessor(rule, self, face, uvRot, 7, accessor, tmp, px, py, pz, false)) m |= MaskLookupTables.BitNW;
+            && CheckNeighborAccessor(rule, self, face, uvRot, 7, accessor, tmp, px, py, pz, false, faceFootprints)) m |= MaskLookupTables.BitNW;
         return m;
     }
 
-    private static bool CheckNeighborAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, int dirIdx, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay)
+    private static bool CheckNeighborAccessor(CompiledFaceRule rule, Block self, int face, int uvRot, int dirIdx, IBlockAccessor accessor, BlockPos tmp, int px, int py, int pz, bool overlay, uint[]? faceFootprints)
     {
         FaceTangentTable.GetNeighborDelta(face, uvRot, dirIdx, out int dx, out int dy, out int dz);
         int nx = px + dx;
@@ -606,6 +834,11 @@ internal static class ConnectedTextureResolver
 
         if (!MatchesPredicate(rule, self, neighbor, facing)) return false;
 
+        if (!CheckCoplanarDelta(faceFootprints, self.BlockId, neighbor.BlockId, face, dx, dy, dz))
+        {
+            return false;
+        }
+
         if (rule.InnerSeams)
         {
             Vec3i fn = facing.Normali;
@@ -617,6 +850,50 @@ internal static class ConnectedTextureResolver
             }
         }
         return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int ResolveExtraCardinalBit(int worldFace, int uvRot, FaceExtraConnection extraConn)
+    {
+        for (int d = 0; d < 4; d++)
+        {
+            FaceTangentTable.GetNeighborDelta(worldFace, uvRot, d, out int dx, out int dy, out int dz);
+            if (dx == extraConn.Dx && dy == extraConn.Dy && dz == extraConn.Dz)
+            {
+                return 1 << d;
+            }
+        }
+        return 0;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool CheckCoplanar(uint[]? faceFootprints, int selfId, int neighborId, int face, int uvRot, int dirIdx)
+    {
+        if (faceFootprints == null) return true;
+        int sIdx = selfId * 6 + face;
+        int nIdx = neighborId * 6 + face;
+        if ((uint)sIdx >= (uint)faceFootprints.Length || (uint)nIdx >= (uint)faceFootprints.Length) return true;
+
+        uint sFp = faceFootprints[sIdx];
+        uint nFp = faceFootprints[nIdx];
+        if (((sFp & nFp) & BlockFaceFootprint.FullFaceBit) != 0)
+        {
+            return true;
+        }
+
+        FaceTangentTable.GetNeighborDelta(face, uvRot, dirIdx, out int dx, out int dy, out int dz);
+        return BlockFaceFootprint.AreCoplanar(sFp, nFp, face, dx, dy, dz);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool CheckCoplanarDelta(uint[]? faceFootprints, int selfId, int neighborId, int face, int dx, int dy, int dz)
+    {
+        if (faceFootprints == null) return true;
+        int sIdx = selfId * 6 + face;
+        int nIdx = neighborId * 6 + face;
+        if ((uint)sIdx >= (uint)faceFootprints.Length || (uint)nIdx >= (uint)faceFootprints.Length) return true;
+
+        return BlockFaceFootprint.AreCoplanar(faceFootprints[sIdx], faceFootprints[nIdx], face, dx, dy, dz);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

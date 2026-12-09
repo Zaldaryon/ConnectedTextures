@@ -209,25 +209,26 @@ internal static class CompactTileStitcher
         result = default!;
         error = null;
 
-        if (overlay4 == null || overlay4.Length != 4)
+        if (overlay4 == null || (overlay4.Length != 4 && overlay4.Length != 16))
         {
-            error = $"Linear overlay mode requires exactly 4 tiles (got {overlay4?.Length ?? 0}).";
+            error = $"Overlay set mode requires 4 or 16 tiles (got {overlay4?.Length ?? 0}).";
             return false;
         }
 
+        int tileCount = overlay4.Length;
         int w = overlay4[0].Width;
         int h = overlay4[0].Height;
         if (w <= 0 || h <= 0)
         {
-            error = $"Linear overlay tile dimensions must be positive (got {w}x{h}).";
+            error = $"Overlay tile dimensions must be positive (got {w}x{h}).";
             return false;
         }
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < tileCount; i++)
         {
             if (overlay4[i] == null || overlay4[i].Width != w || overlay4[i].Height != h)
             {
-                error = $"Linear overlay tile #{i} does not match expected {w}x{h} dimensions.";
+                error = $"Overlay tile #{i} does not match expected {w}x{h} dimensions.";
                 return false;
             }
         }
@@ -248,12 +249,12 @@ internal static class CompactTileStitcher
             }
         }
 
-        var unique = new List<RawBitmap>(4);
-        var hashMap = new Dictionary<ulong, List<int>>(4);
-        var stateToUnique = new int[4];
+        var unique = new List<RawBitmap>(tileCount);
+        var hashMap = new Dictionary<ulong, List<int>>(tileCount);
+        var stateToUnique = new int[tileCount];
         int dedupCount = 0;
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < tileCount; i++)
         {
             if (!replaceBase && overlay4[i].IsFullyTransparent())
             {

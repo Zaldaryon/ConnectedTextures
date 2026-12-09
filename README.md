@@ -6,13 +6,13 @@ ConnectedTextures runs strictly on the client (`requiredOnServer: false`), works
 
 ## Built-in vanilla pack
 
-`v0.2.0` includes a configurable, vanilla-faithful connected textures pack enabled by default. It uses only transparent `32x32` overlays composited over your live vanilla or resource-pack textures, so it preserves custom texture packs and respects every rock, glass tint, and metal palette:
+ConnectedTextures includes a configurable, vanilla-faithful connected textures pack enabled by default. It uses only transparent `32x32` overlays composited over your live vanilla or resource-pack textures, so it preserves custom texture packs and respects every rock, glass tint, and metal palette:
 
-- `glass`: all 11 full glass blocks (`plain`, `quartz`, and 9 colored glass blocks) on `#frame` with `innerSeams: true`.
-- `glassSlabs`: all 121 glass slab variants across wide faces and narrow slab edges (matching color and orientation).
+- `glass`: all 11 full glass blocks (`plain`, `quartz`, and 9 colored glass blocks) on `#frame` and `#material`, with seamless mesh edges.
+- `glassSlabs`: all 121 glass slab variants across wide faces, narrow edges, L-corners, and flush full-block-to-slab joins, with internal glass divider walls hidden.
 - `polishedRock`: all vanilla polished rock blocks on the 6 outer faces (leaving chisel `inside-*` slots untouched).
-- `polishedRockSlabs`: all vanilla polished rock slabs on wide faces and horizontal narrow slab edges.
-- `rivetedMetal`: all 23 new riveted metal blocks (`metalblock-new-riveted-*`).
+- `polishedRockSlabs`: all vanilla polished rock slabs on wide faces, narrow edges, L-corners, and flush full-block-to-slab joins.
+- `rivetedMetal`: all new and corroded riveted metal blocks (`metalblock-new-riveted-*`, `metalblock-corroded-riveted-*`, and `metalblock-corroded-sheet-copper`).
 
 Built-in rules run at `priority: 25`, so any third-party texture pack (default `priority: 100`) or `"disable": true` rule overrides them automatically. You can toggle any category or option in `ModConfig/ConnectedTexturesConfig.json` or live in-game with `.ctm toggle <option>`:
 
@@ -26,14 +26,14 @@ Built-in rules run at `priority: 25`, so any third-party texture pack (default `
     "PolishedRockSlabs": true,
     "RivetedMetal": true,
     "ConnectDifferentGlassColors": false,
-    "InnerSeams": true
+    "InnerSeams": false
   }
 }
 ```
 
 ## Installation
 
-Download `ConnectedTextures-0.2.1.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
+Download `ConnectedTextures-0.2.2.zip` from Releases and place it in your Vintage Story `Mods` folder. Server installation is not required, and uninstalling the mod simply restores vanilla block textures.
 
 ## Quick start for mod and pack authors
 
@@ -130,7 +130,7 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | `border` | `overlay`: 1 `2x2` transparent PNG | Composites onto the block's base texture with `blendMode` (`Normal`, `Overlay`, `Multiply`, etc.) or onto transparency (`replaceBase: true`). Collapses 47 states to 16 when tile 3 is empty. |
 | `compact` | `tiles`: `5x1`, `1x5`, `3x2` sheet, or 5 files | `[0: isolated, 1: horizontal, 2: vertical, 3: interior, 4: inner corners]`. CPU-stitched into full single-quad tiles with no 4-subquad mipmap seams. |
 | `full` | `tiles`: `12x4` sheet or 47 files | Full 47-tile 8-way connected textures. |
-| `simple` | `tiles`: `4x4` sheet or 16 files | 4-way cardinal connected textures (`N=1, E=2, S=4, W=8`). |
+| `simple` | `tiles` or `overlay`: `4x4` sheet or 16 files | 4-way cardinal connected textures (`N=1, E=2, S=4, W=8`). Supports `overlay` compositing over `base` or `replaceBase: true`. |
 | `horizontal` | `tiles` or `overlay`: `4x1`, `2x2`, or 4 files | `[0: isolated, 1: leftEnd, 2: middle, 3: rightEnd]`. Supports `overlay` compositing over `base` or `replaceBase: true`. |
 | `vertical` | `tiles` or `overlay`: `4x1`, `1x4`, `2x2`, or 4 files | `[0: isolated, 1: topEnd, 2: middle, 3: bottomEnd]`. Supports `overlay` compositing over `base` or `replaceBase: true`. |
 | `pillar` | `tiles` or `overlay`: `4x1`, `1x4`, `2x2`, or 4 files | Follows block axis (`axis`: `"auto"`, `"x"`, `"y"`, or `"z"`) and leaves end-caps untouched when `faces` is omitted. Supports `overlay` compositing. |
@@ -139,7 +139,7 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | `top` | `tile`: 1 PNG | Replaces horizontal sides (`faces` defaults to `"sides"`) when the block directly above matches `connect`. |
 | `repeat` | `tiles` + `width` + `height` | World-coordinate repeating mural on both cubes and JSON shapes. |
 | `random` | `tiles` + optional `weights` | Deterministic `MurmurHash3(x, y, z)` weighted variant selection. |
-| `fixed` | `tile`: 1 PNG | Static face or texture slot replacement for client packs. |
+| `fixed` | `tile`: 1 PNG (optional if `seamlessBase: true`) | Static face or texture slot replacement for client packs, or in-place `seamlessBase` filtering when `tile` is omitted. |
 | `overlay` | `overlay` (`2x2` PNG) + `overlaySource` | Single-quad CPU-baked neighbor spill overlay; composes before vanilla 1.22 texture bleeding. |
 
 ## Rule JSON reference
@@ -153,7 +153,8 @@ The `tiles` property accepts a single spritesheet PNG, a wildcard folder path (f
 | `overlay`, `tiles`, `tile` | Mode-dependent | Texture asset path, wildcard path, or array of paths. Paths omit `textures/` and `.png` by default. |
 | `base` | Block's own texture | Optional base texture override or ordered fallback array (for example `["primary", "fallback"]`) for `border` and linear overlay modes. |
 | `blendMode` | `"Normal"` | Vintage Story `EnumColorBlendMode` used when compositing `border` or `overlay` (`Normal`, `Overlay`, `Multiply`, `Screen`, etc.). |
-| `replaceBase` | `false` | In `border` mode, draws onto a transparent canvas instead of compositing over the block's base texture. |
+| `replaceBase` | `false` | In `border`, `simple`, and linear overlay modes, draws onto a transparent canvas instead of compositing over the block's base texture. |
+| `seamlessBase` | `false` | Runs a periodic-plus-smooth filter on the base texture during atlas loading to eliminate tile border seams while keeping surface detail. |
 | `preserveAlternates` | `false` | In `border` and `overlay` modes, bakes connected variants separately for each vanilla alternate texture on the block. |
 | `tileOrder` | `"default"` | `"default"` (`0 = isolated`) or `"classic"` / `"legacy"` (remaps classic CTM sheet indices at load time). |
 | `faces` | `"all"` (`"sides"` for `top`) | Face filter: `"all"`, `"sides"`, `"horizontal"`, `"vertical"`, or any combination of `"north"`, `"east"`, `"south"`, `"west"`, `"up"`, `"down"`. |

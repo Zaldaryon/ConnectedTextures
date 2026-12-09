@@ -6,6 +6,7 @@
     "overlay": "connectedtextures:vanilla/glass-frame-2x2",
     "replaceBase": true,
     "connect": {
+      "match": ["game:glass-{color}", "game:glassslab-{color}-*"],
       "innerSeams": true
     },
     "priority": 25,
@@ -19,11 +20,19 @@
     "overlay": "connectedtextures:vanilla/glass-frame-2x2",
     "replaceBase": true,
     "connect": {
-      "match": ["game:glass-*"],
+      "match": ["game:glass-*", "game:glassslab-*"],
       "innerSeams": true
     },
     "priority": 25,
     "packCategory": "glass",
     "packCondition": "anyGlassColor"
+  },
+  {
+    "targets": ["game:glass-*"],
+    "texture": "material",
+    "mode": "fixed",
+    "seamlessBase": true,
+    "priority": 25,
+    "packCategory": "glass"
   }
 ]

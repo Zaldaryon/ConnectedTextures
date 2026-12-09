@@ -61,6 +61,12 @@ public sealed class ConnectedTextureRuleSpec
     public bool ReplaceBase { get; set; }
 
     /// <summary>
+    /// When true in compositing modes (border/overlay/linear-overlay), removes opposite-edge
+    /// discontinuities from the base texture at bake time via periodic-plus-smooth decomposition.
+    /// </summary>
+    public bool SeamlessBase { get; set; }
+
+    /// <summary>
     /// When true in compositing modes (border/overlay), bakes per vanilla alternate texture instead of primary face only.
     /// </summary>
     public bool PreserveAlternates { get; set; }

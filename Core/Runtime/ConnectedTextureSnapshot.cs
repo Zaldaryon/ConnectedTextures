@@ -18,6 +18,7 @@ internal sealed class ConnectedTextureSnapshot
     internal int DeduplicatedTileCount { get; }
     internal double LastBakeMs { get; }
     internal bool HasDiagonalRules { get; }
+    internal uint[]? FaceFootprints { get; }
 
     internal ConnectedTextureSnapshot(
         CompiledBlockEntry?[] entriesByBlockId,
@@ -26,7 +27,8 @@ internal sealed class ConnectedTextureSnapshot
         int bakedTileCount,
         int deduplicatedTileCount,
         double lastBakeMs,
-        bool hasDiagonalRules)
+        bool hasDiagonalRules,
+        uint[]? faceFootprints = null)
     {
         EntriesByBlockId = entriesByBlockId;
         BlockCount = blockCount;
@@ -35,5 +37,6 @@ internal sealed class ConnectedTextureSnapshot
         DeduplicatedTileCount = deduplicatedTileCount;
         LastBakeMs = lastBakeMs;
         HasDiagonalRules = hasDiagonalRules;
+        FaceFootprints = faceFootprints;
     }
 }

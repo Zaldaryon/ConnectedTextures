@@ -1,0 +1,1981 @@
+[
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-down.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-up.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-north.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-south.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-east.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children",
+    "file": "game:shapes/block/glass/free-framed-slab-west.json",
+    "side": "Client",
+    "value": [
+      {
+        "name": "GlassNorth",
+        "from": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "to": [
+          16.0,
+          8.0,
+          0.05
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "north": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassSouth",
+        "from": [
+          0.0,
+          0.0,
+          15.95
+        ],
+        "to": [
+          16.0,
+          8.0,
+          15.95
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "south": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassWest",
+        "from": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "to": [
+          0.05,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "west": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassEast",
+        "from": [
+          15.95,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.95,
+          8.0,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "east": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              8.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassDown",
+        "from": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "to": [
+          16.0,
+          0.05,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "down": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "GlassUp",
+        "from": [
+          0.0,
+          7.95,
+          0.0
+        ],
+        "to": [
+          16.0,
+          7.95,
+          16.0
+        ],
+        "renderPass": 3,
+        "zOffset": 2,
+        "faces": {
+          "up": {
+            "texture": "#material",
+            "uv": [
+              0.0,
+              0.0,
+              16.0,
+              16.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children/0/faces",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {}
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassNorth",
+      "from": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "to": [
+        16.0,
+        8.0,
+        0.05
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "north": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassSouth",
+      "from": [
+        0.0,
+        0.0,
+        15.95
+      ],
+      "to": [
+        16.0,
+        8.0,
+        15.95
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "south": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassWest",
+      "from": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.05,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "west": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassEast",
+      "from": [
+        15.95,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.95,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "east": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassDown",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        16.0,
+        0.05,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "down": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-down.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassUp",
+      "from": [
+        0.0,
+        7.95,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.95,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "up": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children/0/faces",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {}
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassNorth",
+      "from": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "to": [
+        16.0,
+        8.0,
+        0.05
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "north": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassSouth",
+      "from": [
+        0.0,
+        0.0,
+        15.95
+      ],
+      "to": [
+        16.0,
+        8.0,
+        15.95
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "south": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassWest",
+      "from": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.05,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "west": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassEast",
+      "from": [
+        15.95,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.95,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "east": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassDown",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        16.0,
+        0.05,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "down": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-north.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassUp",
+      "from": [
+        0.0,
+        7.95,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.95,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "up": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children/0/faces",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {}
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassNorth",
+      "from": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "to": [
+        16.0,
+        8.0,
+        0.05
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "north": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassSouth",
+      "from": [
+        0.0,
+        0.0,
+        15.95
+      ],
+      "to": [
+        16.0,
+        8.0,
+        15.95
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "south": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassWest",
+      "from": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.05,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "west": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassEast",
+      "from": [
+        15.95,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.95,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "east": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassDown",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        16.0,
+        0.05,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "down": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-south.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassUp",
+      "from": [
+        0.0,
+        7.95,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.95,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "up": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children/0/faces",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {}
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassNorth",
+      "from": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "to": [
+        16.0,
+        8.0,
+        0.05
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "north": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassSouth",
+      "from": [
+        0.0,
+        0.0,
+        15.95
+      ],
+      "to": [
+        16.0,
+        8.0,
+        15.95
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "south": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassWest",
+      "from": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.05,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "west": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassEast",
+      "from": [
+        15.95,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.95,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "east": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassDown",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        16.0,
+        0.05,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "down": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-east.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassUp",
+      "from": [
+        0.0,
+        7.95,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.95,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "up": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "replace",
+    "path": "/elements/0/children/0/faces",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {}
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassNorth",
+      "from": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "to": [
+        16.0,
+        8.0,
+        0.05
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "north": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassSouth",
+      "from": [
+        0.0,
+        0.0,
+        15.95
+      ],
+      "to": [
+        16.0,
+        8.0,
+        15.95
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "south": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassWest",
+      "from": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.05,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "west": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassEast",
+      "from": [
+        15.95,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.95,
+        8.0,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "east": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassDown",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        16.0,
+        0.05,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "down": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/elements/0/children/-",
+    "file": "game:shapes/block/glass/snow-framed-slab-west.json",
+    "side": "Client",
+    "value": {
+      "name": "GlassUp",
+      "from": [
+        0.0,
+        7.95,
+        0.0
+      ],
+      "to": [
+        16.0,
+        7.95,
+        16.0
+      ],
+      "renderPass": 3,
+      "zOffset": 2,
+      "faces": {
+        "up": {
+          "texture": "#material",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  }
+]

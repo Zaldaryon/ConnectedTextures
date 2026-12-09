@@ -235,6 +235,7 @@ public sealed class ConnectedTexturesConfig
             Tile = rule.Tile,
             BlendMode = rule.BlendMode,
             ReplaceBase = rule.ReplaceBase,
+            SeamlessBase = rule.SeamlessBase,
             PreserveAlternates = rule.PreserveAlternates,
             FaceMask = rule.FaceMask,
             Connect = new ConnectPredicateSpec
@@ -277,5 +278,5 @@ public sealed class VanillaPackConfig
 
     public bool ConnectDifferentGlassColors { get; set; } = false;
 
-    public bool InnerSeams { get; set; } = true;
+    public bool InnerSeams { get; set; } = false;
 }

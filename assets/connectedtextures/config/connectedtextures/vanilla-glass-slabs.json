@@ -6,7 +6,7 @@
     "overlay": "connectedtextures:vanilla/glass-frame-2x2",
     "replaceBase": true,
     "connect": {
-      "match": ["game:glassslab-{type}-{rot}-*"],
+      "match": ["game:glassslab-{type}-*", "game:glass-{type}"],
       "innerSeams": true
     },
     "priority": 25,
@@ -20,7 +20,7 @@
     "overlay": "connectedtextures:vanilla/glass-frame-2x2",
     "replaceBase": true,
     "connect": {
-      "match": ["game:glassslab-*-{rot}-*"],
+      "match": ["game:glassslab-*", "game:glass-*"],
       "innerSeams": true
     },
     "priority": 25,
@@ -30,11 +30,11 @@
   {
     "targets": ["game:glassslab-*"],
     "texture": "frame",
-    "mode": "horizontal",
-    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x1",
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x4",
     "replaceBase": true,
     "connect": {
-      "match": ["game:glassslab-{type}-{rot}-*"],
+      "match": ["game:glassslab-{type}-*", "game:glass-{type}"],
       "innerSeams": true
     },
     "priority": 25,
@@ -44,15 +44,23 @@
   {
     "targets": ["game:glassslab-*"],
     "texture": "frame",
-    "mode": "horizontal",
-    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x1",
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/glass-slab-edge-4x4",
     "replaceBase": true,
     "connect": {
-      "match": ["game:glassslab-*-{rot}-*"],
+      "match": ["game:glassslab-*", "game:glass-*"],
       "innerSeams": true
     },
     "priority": 25,
     "packCategory": "glassSlabs",
     "packCondition": "anyGlassColor"
+  },
+  {
+    "targets": ["game:glassslab-*"],
+    "texture": "material",
+    "mode": "fixed",
+    "seamlessBase": true,
+    "priority": 25,
+    "packCategory": "glassSlabs"
   }
 ]

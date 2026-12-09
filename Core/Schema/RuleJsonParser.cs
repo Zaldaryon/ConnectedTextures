@@ -414,6 +414,7 @@ internal static class RuleJsonParser
         }
 
         bool replaceBase = ReadBool(obj, "replaceBase") ?? false;
+        bool seamlessBase = ReadBool(obj, "seamlessBase") ?? false;
         bool preserveAlternates = ReadBool(obj, "preserveAlternates") ?? false;
         byte faceMask = ParseFaceMask(facesRaw, mode, logWarning, source);
         string? connectGroup = ExpandNullable(ReadString(obj, "connectGroup"), variant);
@@ -439,6 +440,7 @@ internal static class RuleJsonParser
                 Tile = tilePath,
                 BlendMode = blendMode,
                 ReplaceBase = replaceBase,
+                SeamlessBase = seamlessBase,
                 PreserveAlternates = preserveAlternates,
                 FaceMask = faceMask,
                 Connect = connect,
@@ -585,6 +587,10 @@ internal static class RuleJsonParser
             case ConnectedTextureMode.Fixed:
                 if (string.IsNullOrWhiteSpace(tilePath))
                 {
+                    if (mode == ConnectedTextureMode.Fixed && (ReadBool(obj, "seamlessBase") ?? false))
+                    {
+                        return true;
+                    }
                     logWarning($"[ConnectedTextures] Rule '{source}' ({mode}) is missing required 'tile'; skipping.");
                     return false;
                 }
@@ -600,6 +606,7 @@ internal static class RuleJsonParser
                 }
                 return true;
 
+            case ConnectedTextureMode.Simple:
             case ConnectedTextureMode.Horizontal:
             case ConnectedTextureMode.Vertical:
             case ConnectedTextureMode.Pillar:

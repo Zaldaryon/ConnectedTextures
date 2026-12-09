@@ -7,7 +7,10 @@
     "base": "game:block/stone/polishedrock/{rock}-inside",
     "blendMode": "Normal",
     "replaceBase": false,
-    "connect": "sameBlock",
+    "seamlessBase": true,
+    "connect": {
+      "match": ["game:rockpolished-{rock}", "game:polishedrockslab-{rock}-*"]
+    },
     "priority": 25,
     "packCategory": "polishedRock"
   }

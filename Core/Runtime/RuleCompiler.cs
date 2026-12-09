@@ -320,6 +320,7 @@ internal static class RuleCompiler
             Tile = rule.Tile != null ? RuleJsonParser.ExpandPlaceholders(rule.Tile, variant) : null,
             BlendMode = rule.BlendMode,
             ReplaceBase = rule.ReplaceBase,
+            SeamlessBase = rule.SeamlessBase,
             PreserveAlternates = rule.PreserveAlternates,
             FaceMask = rule.FaceMask,
             Connect = ExpandPredicate(rule.Connect, variant)!,

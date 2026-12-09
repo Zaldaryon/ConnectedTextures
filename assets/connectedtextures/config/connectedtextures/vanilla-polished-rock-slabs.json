@@ -8,8 +8,9 @@
     "base": "game:block/stone/polishedrock/{rock}-inside",
     "blendMode": "Normal",
     "replaceBase": false,
+    "seamlessBase": true,
     "connect": {
-      "match": ["game:polishedrockslab-{rock}-{rot}-*"]
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
     },
     "priority": 25,
     "packCategory": "polishedRockSlabs"
@@ -23,8 +24,9 @@
     "base": "game:block/stone/polishedrock/{rock}-inside",
     "blendMode": "Normal",
     "replaceBase": false,
+    "seamlessBase": true,
     "connect": {
-      "match": ["game:polishedrockslab-{rock}-{rot}-*"]
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
     },
     "priority": 25,
     "packCategory": "polishedRockSlabs"
@@ -38,8 +40,9 @@
     "base": "game:block/stone/polishedrock/{rock}-inside",
     "blendMode": "Normal",
     "replaceBase": false,
+    "seamlessBase": true,
     "connect": {
-      "match": ["game:polishedrockslab-{rock}-{rot}-*"]
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
     },
     "priority": 25,
     "packCategory": "polishedRockSlabs"
@@ -48,13 +51,62 @@
     "targets": ["game:polishedrockslab-*-up-*", "game:polishedrockslab-*-down-*"],
     "texture": ["north", "east", "south", "west"],
     "faces": ["north", "east", "south", "west"],
-    "mode": "horizontal",
-    "overlay": "connectedtextures:vanilla/polished-rock-slab-edge-4x1",
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/polished-rock-slab-edge-4x4",
     "base": "game:block/stone/polishedrock/{rock}-inside",
     "blendMode": "Normal",
     "replaceBase": false,
+    "seamlessBase": true,
     "connect": {
-      "match": ["game:polishedrockslab-{rock}-{rot}-*"]
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
+    },
+    "priority": 25,
+    "packCategory": "polishedRockSlabs"
+  },
+  {
+    "targets": ["game:polishedrockslab-*-north-*", "game:polishedrockslab-*-south-*"],
+    "texture": ["up", "down"],
+    "faces": ["up", "down"],
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/polished-rock-slab-edge-4x4",
+    "base": "game:block/stone/polishedrock/{rock}-inside",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "seamlessBase": true,
+    "connect": {
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
+    },
+    "priority": 25,
+    "packCategory": "polishedRockSlabs"
+  },
+  {
+    "targets": ["game:polishedrockslab-*-north-*", "game:polishedrockslab-*-south-*"],
+    "texture": ["east", "west"],
+    "faces": ["east", "west"],
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/polished-rock-slab-edge-v-4x4",
+    "base": "game:block/stone/polishedrock/{rock}-inside",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "seamlessBase": true,
+    "connect": {
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
+    },
+    "priority": 25,
+    "packCategory": "polishedRockSlabs"
+  },
+  {
+    "targets": ["game:polishedrockslab-*-east-*", "game:polishedrockslab-*-west-*"],
+    "texture": ["up", "down", "north", "south"],
+    "faces": ["up", "down", "north", "south"],
+    "mode": "simple",
+    "overlay": "connectedtextures:vanilla/polished-rock-slab-edge-v-4x4",
+    "base": "game:block/stone/polishedrock/{rock}-inside",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "seamlessBase": true,
+    "connect": {
+      "match": ["game:polishedrockslab-{rock}-*", "game:rockpolished-{rock}"]
     },
     "priority": 25,
     "packCategory": "polishedRockSlabs"

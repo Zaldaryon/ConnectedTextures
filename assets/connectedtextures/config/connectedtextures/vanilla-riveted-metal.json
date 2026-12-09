@@ -11,6 +11,33 @@
     ],
     "blendMode": "Normal",
     "replaceBase": false,
+    "seamlessBase": true,
+    "connect": "sameBlock",
+    "priority": 25,
+    "packCategory": "rivetedMetal"
+  },
+  {
+    "targets": ["game:metalblock-corroded-riveted-*"],
+    "texture": ["north", "east", "south", "west", "up", "down"],
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/riveted-metal-2x2",
+    "base": "game:block/metal/tarnished/{metal}",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "seamlessBase": true,
+    "connect": "sameBlock",
+    "priority": 25,
+    "packCategory": "rivetedMetal"
+  },
+  {
+    "targets": ["game:metalblock-corroded-sheet-copper"],
+    "texture": ["north", "east", "south", "west", "up", "down"],
+    "mode": "border",
+    "overlay": "connectedtextures:vanilla/riveted-metal-2x2",
+    "base": "game:block/metal/tarnished/copper",
+    "blendMode": "Normal",
+    "replaceBase": false,
+    "seamlessBase": true,
     "connect": "sameBlock",
     "priority": 25,
     "packCategory": "rivetedMetal"

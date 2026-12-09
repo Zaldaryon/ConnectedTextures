@@ -21,6 +21,10 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
     private IJsonTesselatorHooks? innerHooks;
     private int currentLodLevel = 1;
     private bool prevFaceRedirectedAtlas;
+    private TCTCache? savedDrawFaceVars;
+    private int savedDrawFaceFlags;
+    private FaceExtraConnection[]? faceExtraConnections;
+    private int faceExtraConnectionCount;
     private readonly float[] normalScratch = new float[3];
     private readonly TextureAtlasPosition identityAtlasPos = new() { x1 = 0f, x2 = 1f, y1 = 0f, y2 = 1f };
 
@@ -36,14 +40,37 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
         inst.innerHooks = existingHooks;
         inst.currentLodLevel = lodLevel;
         inst.prevFaceRedirectedAtlas = false;
+        inst.savedDrawFaceVars = null;
+        inst.faceExtraConnections = null;
+        inst.faceExtraConnectionCount = 0;
         return inst;
+    }
+
+    internal void SetFaceExtraConnections(FaceExtraConnection[]? connections, int count)
+    {
+        faceExtraConnections = connections;
+        faceExtraConnectionCount = count;
+    }
+
+    internal void ApplyDrawFaceCull(TCTCache vars, int cullMask)
+    {
+        savedDrawFaceVars = vars;
+        savedDrawFaceFlags = vars.drawFaceFlags;
+        vars.drawFaceFlags &= ~cullMask;
     }
 
     internal void Release()
     {
+        if (savedDrawFaceVars != null)
+        {
+            savedDrawFaceVars.drawFaceFlags = savedDrawFaceFlags;
+            savedDrawFaceVars = null;
+        }
         snapshot = ConnectedTextureSnapshot.Empty;
         innerHooks = null;
         prevFaceRedirectedAtlas = false;
+        faceExtraConnections = null;
+        faceExtraConnectionCount = 0;
     }
 
     public bool TryGetCustomTexture(
@@ -90,6 +117,10 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
             uvRot = FaceTangentTable.DeriveUvRotationSteps(resolvedWorldFace, shapeRotationSteps, tfMatrix);
         }
 
+        FaceExtraConnection extraConn = (faceExtraConnections != null && (uint)faceIndex < (uint)faceExtraConnectionCount)
+            ? faceExtraConnections[faceIndex]
+            : default;
+
         bool ctmHit = ConnectedTextureResolver.TryResolveFromExt(
             snapshot,
             vars.block,
@@ -101,7 +132,8 @@ internal sealed class ConnectedJsonHooks : IJsonTesselatorHooks
             vars.posY,
             vars.posZ,
             uvRot,
-            out int resolvedSubId);
+            out int resolvedSubId,
+            extraConn);
 
         if (!ctmHit)
         {
